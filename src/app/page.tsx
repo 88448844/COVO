@@ -106,9 +106,9 @@ const TikTokFeed = () => {
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <div className="absolute inset-0 -z-10 h-full w-full pointer-events-auto">
-        <LiquidEther
+    <div className="flex flex-col min-h-screen bg-transparent text-foreground">
+       <LiquidEther
+            className="absolute inset-0 -z-10 h-full w-full pointer-events-auto"
             colors={[ '#5227FF', '#FF9FFC', '#B19EEF' ]}
             mouseForce={20}
             cursorSize={100}
@@ -125,7 +125,6 @@ export default function LandingPage() {
             autoResumeDelay={3000}
             autoRampDuration={0.6}
         />
-      </div>
       <BubbleMenu
         logo={<CovoLogo />}
         items={menuItems}
