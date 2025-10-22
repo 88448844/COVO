@@ -2,13 +2,15 @@
 
 import CovoLogo from '@/components/covo-logo';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Heart, MessageCircle, Send } from 'lucide-react';
+import { ArrowRight, Heart, MessageCircle, Send, Plus } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import TiltedCard from '@/components/ui/TiltedCard';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import BubbleMenu from '@/components/ui/BubbleMenu';
+import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 
 const Silk = dynamic(() => import('@/components/ui/silk'), {
   ssr: false,
@@ -52,6 +54,52 @@ const menuItems = [
   }
 ];
 
+const EmojiRain = () => {
+  const [emojis, setEmojis] = useState<{ id: number; icon: React.ReactNode; x: number; y: number }[]>([]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const icons = [
+        <Heart key="heart" className="text-red-500" fill="currentColor" />, 
+        '💖', '✨', '🔥', '🚀'
+      ];
+      const icon = icons[Math.floor(Math.random() * icons.length)];
+      setEmojis(prev => [
+        ...prev,
+        {
+          id: Date.now() + Math.random(),
+          icon,
+          x: Math.random() * 40 - 20,
+          y: Math.random() * 40 - 20
+        },
+      ]);
+    }, 300);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const onAnimationComplete = (id: number) => {
+    setEmojis(prev => prev.filter(e => e.id !== id));
+  };
+
+  return (
+    <div className="absolute bottom-20 right-0 h-48 w-16 pointer-events-none">
+      {emojis.map(({ id, icon, x, y }) => (
+        <motion.div
+          key={id}
+          initial={{ x, y, opacity: 1, scale: 0.5 }}
+          animate={{ y: -200, opacity: 0, scale: 1.5 }}
+          transition={{ duration: 2, ease: 'easeOut' }}
+          onAnimationComplete={() => onAnimationComplete(id)}
+          style={{ position: 'absolute', bottom: 0, right: '50%', transform: 'translateX(50%)', fontSize: '2rem' }}
+        >
+          {icon}
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
 
 const TikTokFeed = () => {
   const videoPlaceholder = PlaceHolderImages.find(p => p.id === 'tiktok-video-1');
@@ -67,20 +115,23 @@ const TikTokFeed = () => {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
       <div className="absolute bottom-0 left-0 p-4 text-white">
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-center gap-2 mb-2 relative">
           <Image
             src={creatorAvatar?.imageUrl || ''}
             alt={creatorAvatar?.imageHint || 'creator avatar'}
             width={40}
             height={40}
-            className="rounded-full border-2 border-primary"
+            className="rounded-full border-2 border-white"
             data-ai-hint={creatorAvatar?.imageHint}
           />
           <p className="font-bold">@elena_vibes</p>
+           <button className="absolute -bottom-1 -right-1 z-10 grid h-5 w-5 place-items-center rounded-full border-2 border-black bg-primary">
+            <Plus className="h-3 w-3 text-primary-foreground" />
+          </button>
         </div>
         <p className="text-sm">Unboxing the new #CovoCollab kit! ✨ So excited for this campaign!</p>
       </div>
-      <div className="absolute bottom-10 right-2 flex flex-col items-center gap-4 text-white">
+      <div className="absolute bottom-10 right-2 flex flex-col items-center gap-4 text-white z-10">
         <div className="flex flex-col items-center">
           <Button size="icon" variant="ghost" className="rounded-full text-white hover:bg-white/20 hover:text-red-500">
             <Heart className="h-7 w-7" />
@@ -100,6 +151,7 @@ const TikTokFeed = () => {
            <span className="text-xs font-bold">102</span>
         </div>
       </div>
+      <EmojiRain />
     </div>
   )
 }
