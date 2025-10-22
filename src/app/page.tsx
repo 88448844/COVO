@@ -10,6 +10,7 @@ import BubbleMenu from '@/components/ui/BubbleMenu';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import SplitText from '@/components/ui/SplitText';
+import TrueFocus from '@/components/ui/TrueFocus';
 
 const menuItems = [
   {
@@ -163,13 +164,16 @@ export default function LandingPage() {
                   onLetterAnimationComplete={() => setShowSecondPart(true)}
                 />
                 {showSecondPart && (
-                  <SplitText
-                    text="Automatically."
-                    splitType="chars"
-                    tag="span"
-                    className="text-primary inline-block"
-                    textAlign="inherit"
-                  />
+                  <span className="text-primary inline-block">
+                    <TrueFocus
+                      sentence="Automatically."
+                      blurAmount={2}
+                      borderColor="hsl(var(--primary))"
+                      glowColor="hsl(var(--primary))"
+                      animationDuration={1}
+                      pauseBetweenAnimations={0.5}
+                    />
+                  </span>
                 )}
               </h1>
               <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
