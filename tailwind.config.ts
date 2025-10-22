@@ -84,6 +84,7 @@ const config = {
       },
       fontFamily: {
         body: ['Inter', 'sans-serif'],
+        cursive: ['"Dancing Script"', 'cursive'],
       },
     },
   },
