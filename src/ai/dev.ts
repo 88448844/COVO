@@ -7,3 +7,4 @@ import '@/ai/flows/generate-campaign-brief.ts';
 import '@/ai/flows/use-ai-campaign-conversation.ts';
 import '@/ai/flows/generate-ai-creator-recommendations.ts';
 import '@/ai/flows/generate-ai-dashboard-data.ts';
+import '@/ai/flows/scrape-tiktok-profile.ts';
