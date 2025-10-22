@@ -108,23 +108,23 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
        <LiquidEther
-            className="absolute inset-0 -z-10 h-full w-full pointer-events-auto"
-            colors={[ '#5227FF', '#FF9FFC', '#B19EEF' ]}
-            mouseForce={20}
-            cursorSize={100}
-            isViscous={false}
-            viscous={30}
-            iterationsViscous={32}
-            iterationsPoisson={32}
-            resolution={0.5}
-            isBounce={false}
-            autoDemo={true}
-            autoSpeed={0.5}
-            autoIntensity={2.2}
-            takeoverDuration={0.25}
-            autoResumeDelay={3000}
-            autoRampDuration={0.6}
-        />
+        className="absolute inset-0 -z-10 h-full w-full"
+        colors={[ '#5227FF', '#FF9FFC', '#B19EEF' ]}
+        mouseForce={20}
+        cursorSize={100}
+        isViscous={false}
+        viscous={30}
+        iterationsViscous={32}
+        iterationsPoisson={32}
+        resolution={0.5}
+        isBounce={false}
+        autoDemo={true}
+        autoSpeed={0.5}
+        autoIntensity={2.2}
+        takeoverDuration={0.25}
+        autoResumeDelay={3000}
+        autoRampDuration={0.6}
+      />
       <BubbleMenu
         logo={<CovoLogo />}
         items={menuItems}
