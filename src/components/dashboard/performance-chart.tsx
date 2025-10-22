@@ -1,21 +1,12 @@
 'use client';
 
-import { Bar, BarChart, Line, LineChart, XAxis, YAxis, Tooltip } from 'recharts';
+import { Line, LineChart, XAxis, YAxis } from 'recharts';
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-
-const chartData = [
-  { month: 'January', engagement: 186, roi: 80 },
-  { month: 'February', engagement: 305, roi: 200 },
-  { month: 'March', engagement: 237, roi: 120 },
-  { month: 'April', engagement: 73, roi: 190 },
-  { month: 'May', engagement: 209, roi: 130 },
-  { month: 'June', engagement: 214, roi: 140 },
-];
 
 const chartConfig = {
   engagement: {
@@ -28,7 +19,15 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export function PerformanceChart() {
+interface PerformanceChartProps {
+  chartData: {
+    month: string;
+    engagement: number;
+    roi: number;
+  }[];
+}
+
+export function PerformanceChart({ chartData }: PerformanceChartProps) {
   return (
     <ChartContainer config={chartConfig} className="h-[250px] w-full">
       <LineChart

@@ -7,37 +7,23 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { UsersRound, TrendingUp } from 'lucide-react';
 
-const creators = [
-  {
-    name: 'Elena Vibes',
-    followers: '1.2M',
-    relevance: '98%',
-    image: PlaceHolderImages.find((img) => img.id === 'creator-1'),
-  },
-  {
-    name: 'Marco Tech',
-    followers: '850K',
-    relevance: '95%',
-    image: PlaceHolderImages.find((img) => img.id === 'creator-2'),
-  },
-  {
-    name: 'Aisha Creative',
-    followers: '450K',
-    relevance: '92%',
-    image: PlaceHolderImages.find((img) => img.id === 'creator-3'),
-  },
-  {
-    name: 'Jordan Fits',
-    followers: '2.5M',
-    relevance: '88%',
-    image: PlaceHolderImages.find((img) => img.id === 'creator-4'),
-  },
-];
+type Creator = {
+  name: string;
+  followers: string;
+  relevance: string;
+  image: {
+    imageUrl: string;
+    imageHint: string;
+  };
+};
 
-export function CreatorRecommendations() {
+interface CreatorRecommendationsProps {
+  creators: Creator[];
+}
+
+export function CreatorRecommendations({ creators }: CreatorRecommendationsProps) {
   return (
     <Card>
       <CardHeader>
@@ -56,7 +42,7 @@ export function CreatorRecommendations() {
                 width={48}
                 height={48}
                 data-ai-hint={creator.image?.imageHint}
-                className="rounded-full object-cover"
+                className="rounded-full object-cover aspect-square"
               />
               <div className="flex-1">
                 <p className="font-medium">{creator.name}</p>

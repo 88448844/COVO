@@ -4,50 +4,57 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Activity, DollarSign, Heart, UsersRound } from 'lucide-react';
+import { Activity, DollarSign, Heart, UsersRound, LucideProps } from 'lucide-react';
+import { ForwardRefExoticComponent, RefAttributes } from 'react';
 
-const stats = [
-  {
-    title: 'Total Revenue',
-    value: '$45,231.89',
-    change: '+20.1% from last month',
-    icon: DollarSign,
-  },
-  {
-    title: 'Total Engagement',
-    value: '1.2M',
-    change: '+180.1% from last month',
-    icon: Heart,
-  },
-  {
-    title: 'Active Creators',
-    value: '+573',
-    change: '+201 since last hour',
-    icon: UsersRound,
-  },
-  {
-    title: 'Active Campaigns',
-    value: '12',
-    change: '+2 since last month',
-    icon: Activity,
-  },
-];
+type Stat = {
+  title: string;
+  value: string;
+  change: string;
+  iconName?: string;
+}
 
-export function OverviewStats() {
+const iconMap: { [key: string]: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>> } = {
+  DollarSign,
+  Heart,
+  UsersRound,
+  Activity,
+};
+
+interface OverviewStatsProps {
+  stats: Stat[];
+}
+
+
+export function OverviewStats({ stats }: OverviewStatsProps) {
+  // A simple heuristic to map titles to icons if not provided
+  const getIconForTitle = (title: string) => {
+    if (title.toLowerCase().includes('revenue')) return DollarSign;
+    if (title.toLowerCase().includes('engagement')) return Heart;
+    if (title.toLowerCase().includes('creators')) return UsersRound;
+    if (title.toLowerCase().includes('campaigns')) return Activity;
+    return Activity; // default icon
+  }
+  
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map((stat) => (
-        <Card key={stat.title}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-            <stat.icon className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stat.value}</div>
-            <p className="text-xs text-muted-foreground">{stat.change}</p>
-          </CardContent>
-        </Card>
-      ))}
+      {stats.map((stat) => {
+        const Icon = stat.iconName && stat.iconName in iconMap 
+          ? iconMap[stat.iconName]
+          : getIconForTitle(stat.title);
+        return (
+          <Card key={stat.title}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <Icon className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stat.value}</div>
+              <p className="text-xs text-muted-foreground">{stat.change}</p>
+            </CardContent>
+          </Card>
+        )
+      })}
     </div>
   );
 }

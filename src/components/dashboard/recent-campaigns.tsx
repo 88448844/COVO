@@ -15,46 +15,23 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-const campaigns = [
-  {
-    name: 'Summer Glow Fest',
-    creator: 'Elena Vibes',
-    status: 'Active',
-    date: '2023-06-23',
-    thumb: PlaceHolderImages.find((img) => img.id === 'campaign-1-thumb'),
-  },
-  {
-    name: 'Urban Explorer Gear',
-    creator: 'Marco Tech',
-    status: 'Completed',
-    date: '2023-05-15',
-    thumb: PlaceHolderImages.find((img) => img.id === 'campaign-2-thumb'),
-  },
-  {
-    name: 'Creative Canvas Launch',
-    creator: 'Aisha Creative',
-    status: 'Active',
-    date: '2023-07-01',
-    thumb: {
-      imageUrl: 'https://picsum.photos/seed/campaign-3/48/36',
-      imageHint: 'art supplies',
-    },
-  },
-    {
-    name: 'Athleisure Wear Drop',
-    creator: 'Jordan Fits',
-    status: 'Draft',
-    date: '2023-07-10',
-    thumb: {
-      imageUrl: 'https://picsum.photos/seed/campaign-4/48/36',
-      imageHint: 'sports clothing',
-    },
-  },
-];
+type Campaign = {
+  name: string;
+  creator: string;
+  status: 'Active' | 'Completed' | 'Draft';
+  date: string;
+  thumb: {
+    imageUrl: string;
+    imageHint: string;
+  };
+};
 
-export function RecentCampaigns() {
+interface RecentCampaignsProps {
+  campaigns: Campaign[];
+}
+
+export function RecentCampaigns({ campaigns }: RecentCampaignsProps) {
   return (
     <Card>
       <CardHeader>
