@@ -141,6 +141,8 @@ const TikTokFeed = () => {
 }
 
 export default function LandingPage() {
+  const [showSecondPart, setShowSecondPart] = useState(false);
+
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
       <BubbleMenu
@@ -153,17 +155,23 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground">
-                <span className="inline-block">Turn Influence into Revenue </span>
-                <span className="text-primary inline-block">
-                  <TrueFocus
-                    sentence="Automatically."
-                    blurAmount={2}
-                    borderColor="hsl(var(--primary))"
-                    glowColor="hsl(var(--primary))"
-                    animationDuration={1}
-                    pauseBetweenAnimations={0.5}
-                  />
-                </span>
+                <SplitText
+                  text="Turn Influence into Revenue "
+                  tag="span"
+                  onLetterAnimationComplete={() => setShowSecondPart(true)}
+                />
+                {showSecondPart && (
+                  <span className="text-primary inline-block">
+                    <TrueFocus
+                      sentence="Automatically."
+                      blurAmount={2}
+                      borderColor="hsl(var(--primary))"
+                      glowColor="hsl(var(--primary))"
+                      animationDuration={1}
+                      pauseBetweenAnimations={0.5}
+                    />
+                  </span>
+                )}
               </h1>
               <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
                 Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
