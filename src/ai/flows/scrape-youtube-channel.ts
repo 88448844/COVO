@@ -8,8 +8,8 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { addDoc, collection } from 'firebase/firestore';
+import { z } from 'zod';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { getServerSdks } from '@/firebase';
 
 // Define input schema with the YouTube channel URL
@@ -36,12 +36,21 @@ const addScrapeJobToQueue = ai.defineTool(
   async (input) => {
     const { firestore } = getServerSdks();
     try {
+      const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(input.channelUrl);
+      const handle = handleMatch ? handleMatch[1] : null;
+
+      if (!handle) {
+        throw new Error('Could not extract handle from YouTube URL.');
+      }
+
       const jobsCollection = collection(firestore, 'scrapeJobs');
       const docRef = await addDoc(jobsCollection, {
         url: input.channelUrl,
+        handle: handle,
         type: 'youtube-channel',
         status: 'queued',
         requestedBy: input.requestedBy,
+        createdAt: serverTimestamp(),
       });
       return { jobId: docRef.id };
     } catch (error) {
