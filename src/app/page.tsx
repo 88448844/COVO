@@ -2,9 +2,8 @@
 
 import CovoLogo from '@/components/covo-logo';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Heart, MessageCircle, Send, Plus } from 'lucide-react';
+import { ArrowRight, Heart, MessageCircle, Send } from 'lucide-react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import TiltedCard from '@/components/ui/TiltedCard';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -111,7 +110,7 @@ const TikTokFeed = () => {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
       <div className="absolute bottom-0 left-0 p-4 text-white">
-        <div className="flex items-center gap-2 mb-2 relative">
+        <div className="flex items-center gap-2 mb-2">
           <Image
             src={creatorAvatar?.imageUrl || ''}
             alt={creatorAvatar?.imageHint || 'creator avatar'}
@@ -162,12 +161,10 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
               <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground">
-                The AI-Powered Influencer
-                <span className="text-primary"> Collaboration</span> Platform
+                Turn Influence into Revenue—<span className="text-primary">Automatically.</span>
               </h1>
               <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
-                COVO helps brands and creators connect, collaborate, and convert.
-                Automate everything from campaign setup to reporting with your personal AI campaign manager.
+                Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
               </p>
               <div className="mt-10 flex justify-center lg:justify-start gap-4">
                 <Button size="lg" asChild>
