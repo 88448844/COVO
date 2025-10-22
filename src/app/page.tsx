@@ -1,11 +1,22 @@
 import CovoLogo from '@/components/covo-logo';
 import { Button } from '@/components/ui/button';
+import Silk from '@/components/ui/silk';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
+      <div className="absolute inset-0 -z-10">
+        <Silk
+          speed={1}
+          scale={1.5}
+          color="#A020F0"
+          noiseIntensity={0.5}
+          rotation={0}
+        />
+      </div>
+      <div className="absolute inset-0 -z-10 bg-background/80" />
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 max-w-screen-2xl items-center">
           <div className="mr-4 hidden md:flex">
@@ -72,7 +83,7 @@ export default function LandingPage() {
           </div>
         </div>
       </main>
-      <footer className="border-t">
+      <footer className="border-t border-border/40">
         <div className="container flex flex-col items-center justify-between gap-4 py-10 md:h-24 md:flex-row md:py-0">
           <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
             <CovoLogo />
