@@ -15,7 +15,7 @@ import TrueFocus from '@/components/ui/TrueFocus';
 const menuItems = [
   {
     label: 'For Brands',
-    href: '#',
+    href: '/onboarding/brand',
     ariaLabel: 'For Brands',
     rotation: -8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
@@ -36,14 +36,14 @@ const menuItems = [
   },
     {
     label: 'Login',
-    href: '/dashboard',
+    href: '/login',
     ariaLabel: 'Login',
     rotation: 8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
   },
   {
     label: 'Sign Up',
-    href: '/dashboard',
+    href: '/onboarding/brand',
     ariaLabel: 'Sign Up',
     rotation: -8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
@@ -182,7 +182,7 @@ export default function LandingPage() {
               </p>
               <div className="mt-10 flex justify-center lg:justify-start gap-4">
                 <Button size="lg" asChild>
-                  <Link href="/dashboard">
+                  <Link href="/onboarding/brand">
                     I&apos;m a Brand
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
