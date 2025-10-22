@@ -795,6 +795,56 @@
         "handle",
         "url"
       ]
+    },
+    "YouTubeChannel": {
+      "title": "YouTubeChannel",
+      "type": "object",
+      "description": "Stores scraped data for a YouTube channel.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "lastScrapedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "basics": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "thumbnailUrl": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "subscriberCount": {
+              "type": "number"
+            },
+            "viewCount": {
+              "type": "number"
+            },
+            "videoCount": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "url",
+        "lastScrapedAt",
+        "basics",
+        "totals"
+      ]
     }
   },
   "auth": {
@@ -1141,6 +1191,22 @@
             {
               "name": "videoId",
               "description": "The unique identifier for the TikTok video."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/youtubeChannels/{channelId}",
+        "definition": {
+          "entityName": "YouTubeChannel",
+          "schema": {
+            "$ref": "#/backend/entities/YouTubeChannel"
+          },
+          "description": "Stores scraped data for a YouTube channel.",
+          "params": [
+            {
+              "name": "channelId",
+              "description": "The unique identifier for the YouTube channel."
             }
           ]
         }
