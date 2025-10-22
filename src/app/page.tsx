@@ -158,8 +158,8 @@ export default function LandingPage() {
                   splitType="words"
                   tag="span"
                   className="inline"
-                  delay={50}
-                  duration={0.8}
+                  delay={100}
+                  duration={1}
                 />{' '}
                 <span className="text-primary inline-block">
                   <TrueFocus
