@@ -1,3 +1,4 @@
+
 'use client';
 
 import CovoLogo from '@/components/covo-logo';
@@ -10,7 +11,6 @@ import BubbleMenu from '@/components/ui/BubbleMenu';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import SplitText from '@/components/ui/SplitText';
-import TrueFocus from '@/components/ui/TrueFocus';
 
 const menuItems = [
   {
@@ -141,8 +141,6 @@ const TikTokFeed = () => {
 }
 
 export default function LandingPage() {
-  const [isAnimating, setIsAnimating] = useState(true);
-
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
       <BubbleMenu
@@ -156,26 +154,13 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
               <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground leading-relaxed">
                 <SplitText
-                  text="Turn Influence into Revenue"
+                  text="Turn Influence into Revenue Automatically."
                   splitType="words"
                   tag="span"
                   className="inline"
                   delay={120}
                   duration={0.8}
-                  onLetterAnimationComplete={() => setIsAnimating(false)}
-                />{' '}
-                <span className="text-primary inline-block">
-                  {!isAnimating && (
-                    <TrueFocus
-                      sentence="Automatically."
-                      blurAmount={2}
-                      borderColor="hsl(var(--primary))"
-                      glowColor="hsl(var(--primary))"
-                      animationDuration={1}
-                      pauseBetweenAnimations={0.5}
-                    />
-                  )}
-                </span>
+                />
               </h1>
               <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
                 Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
