@@ -154,15 +154,15 @@ export default function LandingPage() {
         <div className="container relative py-20 md:py-32">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground leading-snug">
+              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground leading-relaxed">
                 <div className={`transition-opacity duration-300 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
                   <SplitText
                     text="Turn Influence into Revenue"
                     splitType="words"
                     tag="span"
                     className="inline"
-                    delay={200}
-                    duration={1.2}
+                    delay={80}
+                    duration={0.8}
                     onLetterAnimationComplete={() => setIsAnimating(false)}
                   />
                 </div>{' '}
