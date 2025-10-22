@@ -56,7 +56,7 @@ const campaigns = [
 
 export function RecentCampaigns() {
   return (
-    <Card className="glass-card">
+    <Card>
       <CardHeader>
         <CardTitle>Recent Campaigns</CardTitle>
         <CardDescription>

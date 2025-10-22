@@ -39,7 +39,7 @@ const creators = [
 
 export function CreatorRecommendations() {
   return (
-    <Card className="glass-card">
+    <Card>
       <CardHeader>
         <CardTitle>AI Creator Recommendations</CardTitle>
         <CardDescription>
