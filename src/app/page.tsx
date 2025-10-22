@@ -101,7 +101,7 @@ const TikTokFeed = () => {
   return (
     <div className="relative h-full w-full overflow-hidden rounded-[2.5rem] bg-black">
        <video
-        src="/tiktok1.mp4"
+        src="/tiktok0.mp4"
         autoPlay
         loop
         muted
