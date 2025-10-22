@@ -165,7 +165,6 @@ export default function LandingPage() {
                   tag="span"
                   className="text-primary inline-block"
                   textAlign="inherit"
-                  delay={1000}
                 />
               </h1>
               <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
