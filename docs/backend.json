@@ -640,6 +640,161 @@
         "filename",
         "url"
       ]
+    },
+    "ScrapeJob": {
+      "title": "ScrapeJob",
+      "type": "object",
+      "description": "Represents a job to scrape a social media profile.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "tiktok-profile"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "done",
+            "error"
+          ]
+        },
+        "requestedBy": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "type",
+        "status",
+        "requestedBy"
+      ]
+    },
+    "TikTokProfile": {
+      "title": "TikTokProfile",
+      "type": "object",
+      "description": "Stores scraped data for a TikTok profile.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "lastScrapedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "basics": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "avatarUrl": {
+              "type": "string",
+              "format": "uri"
+            },
+            "bio": {
+              "type": "string"
+            },
+            "externalLink": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "followers": {
+              "type": "number"
+            },
+            "following": {
+              "type": "number"
+            },
+            "likes": {
+              "type": "number"
+            },
+            "videos": {
+              "type": "number"
+            }
+          }
+        },
+        "health": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "url",
+        "lastScrapedAt",
+        "basics",
+        "totals",
+        "health"
+      ]
+    },
+    "TikTokVideo": {
+      "title": "TikTokVideo",
+      "type": "object",
+      "description": "Stores scraped data for a single TikTok video.",
+      "properties": {
+        "handle": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "postedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "views": {
+              "type": "number"
+            },
+            "likes": {
+              "type": "number"
+            },
+            "comments": {
+              "type": "number"
+            },
+            "shares": {
+              "type": "number"
+            }
+          }
+        },
+        "caption": {
+          "type": "string"
+        },
+        "hashtags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "handle",
+        "url"
+      ]
     }
   },
   "auth": {
@@ -941,8 +1096,56 @@
             }
           ]
         }
+      },
+      {
+        "path": "/scrapeJobs/{jobId}",
+        "definition": {
+          "entityName": "ScrapeJob",
+          "schema": {
+            "$ref": "#/backend/entities/ScrapeJob"
+          },
+          "description": "A queue for social media profile scraping jobs.",
+          "params": [
+            {
+              "name": "jobId",
+              "description": "The unique identifier for the scrape job."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tiktokProfiles/{handle}",
+        "definition": {
+          "entityName": "TikTokProfile",
+          "schema": {
+            "$ref": "#/backend/entities/TikTokProfile"
+          },
+          "description": "Stores scraped data for a TikTok profile.",
+          "params": [
+            {
+              "name": "handle",
+              "description": "The TikTok handle of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tiktokVideos/{videoId}",
+        "definition": {
+          "entityName": "TikTokVideo",
+          "schema": {
+            "$ref": "#/backend/entities/TikTokVideo"
+          },
+          "description": "Stores scraped data for a single TikTok video.",
+          "params": [
+            {
+              "name": "videoId",
+              "description": "The unique identifier for the TikTok video."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the brand onboarding process and the core features of the Covo platform, prioritizing authorization independence, clarity, and scalability. It leverages structural segregation and denormalization to ensure secure and efficient data access. Each brand will have a root level document with subcollections holding the related entities, thus ensuring data locality and ease of management.\n\nThe design emphasizes Authorization Independence by avoiding `get()` calls in security rules. This is achieved by creating a dedicated collection for each entity (BrandIdentity, BrandCommerce, etc.), each with its own document ID. This ensures that all data required to authorize operations on a given document is present within the document itself or accessible through `request.auth.uid`.\n\nThe structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of brand data into separate collections (BrandIdentity, BrandCommerce, etc.) ensures that list operations can be securely performed on each entity without exposing sensitive data from other entities. Security rules can be applied at the collection level to control access to each entity.\n*   **Data Integrity:** By nesting related entities under the `/brands/{brandId}` path, the structure maintains the integrity of the relationship between a Brand and its associated data. Firestore's atomic operations (transactions and batches) can be used to ensure that changes to a Brand and its related entities are consistent."
+    "reasoning": "The Firestore structure is designed to support the brand onboarding process and the core features of the Covo platform, prioritizing authorization independence, clarity, and scalability. It leverages structural segregation and denormalization to ensure secure and efficient data access. Each brand will have a root level document with subcollections holding the related entities, thus ensuring data locality and ease of management.\n\nThe design emphasizes Authorization Independence by avoiding `get()` calls in security rules. This is achieved by creating a dedicated collection for each entity (BrandIdentity, BrandCommerce, etc.), each with its own document ID. This ensures that all data required to authorize operations on a given document is present within the document itself or accessible through `request.auth.uid`.\n\nThe structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of brand data into separate collections (BrandIdentity, BrandCommerce, etc.) ensures that list operations can be securely performed on each entity without exposing sensitive data from other entities. Security rules can be applied at the collection level to control access to each entity.\n*   **Data Integrity:** By nesting related entities under the `/brands/{brandId}` path, the structure maintains the integrity of the relationship between a Brand and its associated data. Firestore's atomic operations (transactions and batches) can be used to ensure that changes to a Brand and its related entities are consistent.\n\n The addition of `scrapeJobs`, `tiktokProfiles`, and `tiktokVideos` collections supports the new asynchronous, backend-driven scraping architecture. `scrapeJobs` acts as a message queue, `tiktokProfiles` stores the results for user profiles, and `tiktokVideos` stores individual video data. This separation allows for scalable and robust data ingestion from social platforms."
   }
 }
