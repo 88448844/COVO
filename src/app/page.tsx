@@ -102,16 +102,16 @@ const EmojiRain = () => {
 
 
 const TikTokFeed = () => {
-  const videoPlaceholder = PlaceHolderImages.find(p => p.id === 'tiktok-video-1');
   const creatorAvatar = PlaceHolderImages.find(p => p.id === 'creator-1');
   return (
     <div className="relative h-full w-full overflow-hidden rounded-[2.5rem] bg-black">
-      <Image
-        src={videoPlaceholder?.imageUrl || ''}
-        alt={videoPlaceholder?.imageHint || 'video placeholder'}
-        fill
-        className="object-cover opacity-80"
-        data-ai-hint={videoPlaceholder?.imageHint}
+       <video
+        src="/tiktok1.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 h-full w-full object-cover opacity-80"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
       <div className="absolute bottom-0 left-0 p-4 text-white">
