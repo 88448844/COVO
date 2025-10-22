@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar",
+      "description": "User avatar for dashboard header",
+      "imageUrl": "https://images.unsplash.com/photo-1603415526960-f7e0328c63b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9maWxlJTIwcGljdHVyZXxlbnwwfHx8fDE3NjA5ODcwMTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "profile picture"
+    },
+    {
+      "id": "creator-1",
+      "description": "Avatar for creator 1",
+      "imageUrl": "https://images.unsplash.com/photo-1719087358997-12957d0859e2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzYxMDMyOTIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman smiling"
+    },
+    {
+      "id": "creator-2",
+      "description": "Avatar for creator 2",
+      "imageUrl": "https://images.unsplash.com/photo-1594672830234-ba4cfe1202dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFuJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzYxMDE4MjQ0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "creator-3",
+      "description": "Avatar for creator 3",
+      "imageUrl": "https://images.unsplash.com/photo-1641394008144-8ff9b5bec6df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBnbGFzc2VzfGVufDB8fHx8MTc2MTA2NjczMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person glasses"
+    },
+    {
+      "id": "creator-4",
+      "description": "Avatar for creator 4",
+      "imageUrl": "https://images.unsplash.com/photo-1627577279474-b87fe8490617?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b21hbiUyMGZhc2hpb258ZW58MHx8fHwxNzYxMTE2MTA5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman fashion"
+    },
+    {
+      "id": "campaign-1-thumb",
+      "description": "Thumbnail for campaign 1",
+      "imageUrl": "https://images.unsplash.com/photo-1711779187608-3073012b4d0a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwcm9kdWN0JTIwY29zbWV0aWN8ZW58MHx8fHwxNzYxMDE2MjcwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "product cosmetic"
+    },
+    {
+      "id": "campaign-2-thumb",
+      "description": "Thumbnail for campaign 2",
+      "imageUrl": "https://images.unsplash.com/photo-1716625301208-d9589e446fa6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcm9kdWN0JTIwbGlmZXN0eWxlfGVufDB8fHx8MTc2MTA3MzkwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "product lifestyle"
+    }
+  ]
 }
