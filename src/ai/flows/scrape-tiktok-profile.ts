@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { addDoc, collection, getFirestore } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getServerSdks } from '@/firebase';
 
 const ScrapeTikTokProfileInputSchema = z.object({
   profileUrl: z.string().url().describe('The URL of the TikTok profile to scrape.'),
@@ -34,9 +34,8 @@ const addScrapeJobToQueue = ai.defineTool(
     outputSchema: ScrapeTikTokProfileOutputSchema,
   },
   async (input) => {
-    // We need to initialize Firebase here to get the Firestore instance.
-    // This is safe to do on the server side in a Genkit flow.
-    const { firestore } = initializeFirebase();
+    // Use the server-safe SDK getter
+    const { firestore } = getServerSdks();
     
     try {
       const jobsCollection = collection(firestore, 'scrapeJobs');

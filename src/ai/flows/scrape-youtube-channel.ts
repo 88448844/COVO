@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { addDoc, collection, serverTimestamp, setDoc, doc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getServerSdks } from '@/firebase';
 import fetch from 'node-fetch';
 
 // Define input schema with the YouTube channel URL
@@ -151,7 +151,7 @@ const getYouTubeChannelData = ai.defineTool(
     };
     
     // Also save this data to Firestore
-    const { firestore } = initializeFirebase();
+    const { firestore } = getServerSdks();
     const channelDocRef = doc(firestore, 'youtubeChannels', result.channelId);
     await setDoc(channelDocRef, {
         ...result,

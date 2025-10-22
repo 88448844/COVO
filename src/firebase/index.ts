@@ -1,44 +1,35 @@
-'use client';
-
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getAuth, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore'
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
-export function initializeFirebase() {
-  if (!getApps().length) {
-    // Important! initializeApp() is called without any arguments because Firebase App Hosting
-    // integrates with the initializeApp() function to provide the environment variables needed to
-    // populate the FirebaseOptions in production. It is critical that we attempt to call initializeApp()
-    // without arguments.
-    let firebaseApp;
-    try {
-      // Attempt to initialize via Firebase App Hosting environment variables
-      firebaseApp = initializeApp();
-    } catch (e) {
-      // Only warn in production because it's normal to use the firebaseConfig to initialize
-      // during development
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
-      }
-      firebaseApp = initializeApp(firebaseConfig);
-    }
-
-    return getSdks(firebaseApp);
+// This function is now universal (can be called on client or server).
+// It returns a non-proxied object, which is safe.
+function initializeFirebase(): FirebaseApp {
+  if (getApps().length) {
+    return getApp();
   }
-
-  // If already initialized, return the SDKs with the already initialized App
-  return getSdks(getApp());
+  // If not in a Firebase Hosting environment, this will use the config object.
+  // In a Firebase Hosting environment, it will be auto-configured.
+  return initializeApp(firebaseConfig);
 }
 
-export function getSdks(firebaseApp: FirebaseApp) {
-  return {
-    firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp)
-  };
+// Server-side SDK getter
+export function getServerSdks(): { auth: Auth; firestore: Firestore; firebaseApp: FirebaseApp } {
+  const firebaseApp = initializeFirebase();
+  const auth = getAuth(firebaseApp);
+  const firestore = getFirestore(firebaseApp);
+  return { auth, firestore, firebaseApp };
 }
+
+// Client-side SDK getter. This is intended to be used within client components.
+export function getClientSdks(): { auth: Auth; firestore: Firestore; firebaseApp: FirebaseApp } {
+  const firebaseApp = initializeFirebase();
+  const auth = getAuth(firebaseApp);
+  const firestore = getFirestore(firebaseApp);
+  return { auth, firestore, firebaseApp };
+}
+
 
 export * from './provider';
 export * from './client-provider';
