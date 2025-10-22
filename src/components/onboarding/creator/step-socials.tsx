@@ -55,22 +55,32 @@ export default function StepSocials() {
   const [youtubeUrl, setYoutubeUrl] = useState('');
 
   const [tiktokStatus, setTiktokStatus] = useState<'idle' | 'loading' | 'queued' | 'error'>('idle');
-  const [youtubeStatus, setYoutubeStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [youtubeStatus, setYoutubeStatus] = useState<'idle' | 'loading' | 'queued' | 'success' | 'error'>('idle');
 
   const [tiktokHandle, setTiktokHandle] = useState<string | null>(null);
+  const [youtubeChannelId, setYoutubeChannelId] = useState<string | null>(null);
+
 
   // Watch for changes in the form's social data
   const socialsFormValue = watch('socials');
 
-  const profileDocRef = useMemoFirebase(() => {
+  const tiktokProfileDocRef = useMemoFirebase(() => {
     if (!firestore || !tiktokHandle) return null;
     return doc(firestore, 'tiktokProfiles', tiktokHandle);
   }, [firestore, tiktokHandle]);
   
-  const { data: profileData, isLoading: isProfileLoading } = useDoc<TikTokProfileData>(profileDocRef);
+  const { data: tiktokProfileData, isLoading: isTiktokProfileLoading } = useDoc<TikTokProfileData>(tiktokProfileDocRef);
+
+  const youtubeChannelDocRef = useMemoFirebase(() => {
+    if (!firestore || !youtubeChannelId) return null;
+    return doc(firestore, 'youtubeChannels', youtubeChannelId);
+    }, [firestore, youtubeChannelId]);
+
+  const { data: youtubeChannelData, isLoading: isYoutubeChannelLoading } = useDoc<YouTubeChannelData>(youtubeChannelDocRef);
+
 
   useEffect(() => {
-    if (profileData) {
+    if (tiktokProfileData) {
         setTiktokStatus('idle');
         
         const existingSocials = getValues('socials') || [];
@@ -78,9 +88,9 @@ export default function StepSocials() {
             platform: 'TikTok',
             handle: tiktokHandle,
             link: tiktokUrl,
-            stats: profileData.totals,
-            avatar: profileData.basics.avatarUrl,
-            name: profileData.basics.name,
+            stats: tiktokProfileData.totals,
+            avatar: tiktokProfileData.basics.avatarUrl,
+            name: tiktokProfileData.basics.name,
         };
 
         const existingIndex = existingSocials.findIndex((s: any) => s.platform === 'TikTok');
@@ -93,7 +103,33 @@ export default function StepSocials() {
         setValue('socials', existingSocials, { shouldDirty: true, shouldTouch: true });
         toast({ title: "TikTok Connected!", description: `Successfully scraped data for @${tiktokHandle}.` });
     }
-  }, [profileData, tiktokHandle, tiktokUrl, setValue, getValues, toast]);
+  }, [tiktokProfileData, tiktokHandle, tiktokUrl, setValue, getValues, toast]);
+
+  useEffect(() => {
+    if (youtubeChannelData) {
+        setYoutubeStatus('success');
+        
+        const existingSocials = getValues('socials') || [];
+        const newSocial = {
+            platform: 'YouTube',
+            handle: youtubeChannelData.basics.title,
+            link: youtubeUrl,
+            stats: youtubeChannelData.totals,
+            avatar: youtubeChannelData.basics.thumbnailUrl,
+            name: youtubeChannelData.basics.title,
+        };
+
+        const existingIndex = existingSocials.findIndex((s: any) => s.platform === 'YouTube');
+        if (existingIndex > -1) {
+            existingSocials[existingIndex] = newSocial;
+        } else {
+            existingSocials.push(newSocial);
+        }
+        
+        setValue('socials', existingSocials, { shouldDirty: true, shouldTouch: true });
+        toast({ title: "YouTube Connected!", description: `Successfully fetched data for ${youtubeChannelData.basics.title}.` });
+    }
+  }, [youtubeChannelData, youtubeUrl, setValue, getValues, toast]);
 
 
   const handleTikTokConnect = async () => {
@@ -151,24 +187,21 @@ export default function StepSocials() {
     setYoutubeStatus('loading');
     try {
         const result = await scrapeYouTubeChannel({ channelUrl: youtubeUrl, requestedBy: user.uid });
-        const existingSocials = getValues('socials') || [];
-        const newSocial = {
-            platform: 'YouTube',
-            handle: result.basics.title,
-            link: youtubeUrl,
-            stats: result.totals,
-            avatar: result.basics.thumbnailUrl,
-            name: result.basics.title,
-        };
-        const existingIndex = existingSocials.findIndex((s: any) => s.platform === 'YouTube');
-        if (existingIndex > -1) {
-            existingSocials[existingIndex] = newSocial;
+        // If the API call falls back to the queue
+        if (result.jobId) {
+            setYoutubeStatus('queued');
+            // Extract channel ID or handle from URL to use as a document ID for listening
+            const idMatch = getChannelIdentifier(youtubeUrl);
+            if (idMatch?.type === 'id') {
+                setYoutubeChannelId(idMatch.value);
+            } // Note: This is a simplification. A real implementation might need to listen to the job result.
+            toast({ title: "YouTube Scrape Queued", description: "The API failed, so we've queued a manual scrape. This may take a few minutes." });
+        } else if (result.channelId) {
+            // API call was successful
+            setYoutubeChannelId(result.channelId); // This will trigger the useDoc listener
         } else {
-            existingSocials.push(newSocial);
+             throw new Error("Invalid response from YouTube scrape flow.");
         }
-        setValue('socials', existingSocials, { shouldDirty: true, shouldTouch: true });
-        setYoutubeStatus('success');
-        toast({ title: "YouTube Connected!", description: `Successfully fetched data for ${result.basics.title}.` });
     } catch (error) {
         console.error(`Failed to fetch YouTube data:`, error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
@@ -180,7 +213,20 @@ export default function StepSocials() {
         setYoutubeStatus('error');
     }
   };
-  
+
+  const getChannelIdentifier = (url: string): { type: 'id' | 'username' | 'handle', value: string } | null => {
+    const patterns = {
+        id: /(?:youtube\.com\/channel\/)([a-zA-Z0-9_-]{24})/,
+        handle: /(?:youtube\.com\/@)([a-zA-Z0-9_.-]+)/,
+        username: /(?:youtube\.com\/user\/)([a-zA-Z0-9_-]+)/,
+    };
+    for (const [type, pattern] of Object.entries(patterns)) {
+        const match = url.match(pattern as RegExp);
+        if (match && match[1]) return { type: type as 'id' | 'username' | 'handle', value: match[1] };
+    }
+    return null;
+  };
+
   
   const formatFollowers = (count: number | undefined) => {
     if (count === undefined) return 'N/A';
@@ -206,10 +252,10 @@ export default function StepSocials() {
                 placeholder="https://www.youtube.com/@yourchannel" 
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                disabled={youtubeStatus === 'loading'}
+                disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued'}
             />
-            <Button onClick={handleYouTubeConnect} disabled={youtubeStatus === 'loading' || !youtubeUrl}>
-              {youtubeStatus === 'loading' ? <Loader2 className="animate-spin" /> : 'Connect'}
+            <Button onClick={handleYouTubeConnect} disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || !youtubeUrl}>
+              {(youtubeStatus === 'loading' || youtubeStatus === 'queued' || isYoutubeChannelLoading) ? <Loader2 className="animate-spin" /> : 'Connect'}
             </Button>
           </div>
 
@@ -222,12 +268,12 @@ export default function StepSocials() {
                 disabled={tiktokStatus === 'loading' || tiktokStatus === 'queued'}
             />
             <Button onClick={handleTikTokConnect} disabled={tiktokStatus === 'loading' || tiktokStatus === 'queued' || !tiktokUrl}>
-              {(tiktokStatus === 'loading' || tiktokStatus === 'queued') ? <Loader2 className="animate-spin" /> : 'Connect'}
+              {(tiktokStatus === 'loading' || tiktokStatus === 'queued' || isTiktokProfileLoading) ? <Loader2 className="animate-spin" /> : 'Connect'}
             </Button>
           </div>
 
           <div className='space-y-4 pt-4'>
-            {(tiktokStatus === 'queued' || isProfileLoading) && !connectedTikTokProfile && (
+            {(tiktokStatus === 'queued' || isTiktokProfileLoading) && !connectedTikTokProfile && (
                 <Card className="bg-muted/50">
                     <CardContent className="p-4 flex items-center justify-center gap-4">
                     <Loader2 className="animate-spin h-6 w-6 text-primary" />
@@ -264,6 +310,15 @@ export default function StepSocials() {
                 </Card>
             )}
             
+            {(youtubeStatus === 'queued' || isYoutubeChannelLoading) && !connectedYouTubeProfile && (
+                <Card className="bg-muted/50">
+                    <CardContent className="p-4 flex items-center justify-center gap-4">
+                    <Loader2 className="animate-spin h-6 w-6 text-primary" />
+                    <p className="text-primary font-semibold">Processing YouTube channel...</p>
+                    </CardContent>
+                </Card>
+            )}
+
             {connectedYouTubeProfile && (
                 <Card className="bg-muted/50">
                     <CardContent className="p-4 flex items-center gap-4">

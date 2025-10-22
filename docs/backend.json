@@ -653,7 +653,8 @@
         "type": {
           "type": "string",
           "enum": [
-            "tiktok-profile"
+            "tiktok-profile",
+            "youtube-channel"
           ]
         },
         "status": {
