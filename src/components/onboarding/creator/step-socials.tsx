@@ -4,7 +4,7 @@
 import { useFormContext } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, Link as LinkIcon, Loader2, Users, Youtube } from 'lucide-react';
+import { Check, Link as LinkIcon, Loader2, Youtube } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { scrapeTikTokProfile } from '@/ai/flows/scrape-tiktok-profile';
 import { scrapeYouTubeChannel } from '@/ai/flows/scrape-youtube-channel';
@@ -252,15 +252,15 @@ export default function StepSocials() {
                 placeholder="https://www.youtube.com/@yourchannel" 
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued'}
+                disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || isYoutubeChannelLoading}
             />
-            <Button onClick={handleYouTubeConnect} disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || !youtubeUrl}>
+            <Button onClick={handleYouTubeConnect} disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || isYoutubeChannelLoading || !youtubeUrl}>
               {(youtubeStatus === 'loading' || youtubeStatus === 'queued' || isYoutubeChannelLoading) ? <Loader2 className="animate-spin" /> : 'Connect'}
             </Button>
           </div>
 
           <div className="flex gap-2 items-center">
-            <LinkIcon className="h-5 w-5 text-muted-foreground" />
+            <svg className="h-5 w-5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.0518 7.33789C21.0518 7.33789 21.0518 7.33789 21.0518 7.33789C21.4918 6.22321 22 5.01166 22 3.75C22 1.67893 20.3211 0 18.25 0C17.4777 0 16.7446 0.223214 16.125 0.604911L16.1241 0.602679C15.5348 0.23125 14.8304 0.00892857 14.0625 0C12.9723 0 11.9688 0.445536 11.2321 1.18214C10.4955 1.91875 10.05 2.92232 10.05 4.0125C10.05 5.10268 10.4955 6.10625 11.2321 6.84286C11.9688 7.57946 12.9723 8.025 14.0625 8.025C14.8304 8.01607 15.5348 7.79375 16.1241 7.42232L16.125 7.42455C16.7446 7.80625 17.4777 8.02946 18.25 8.025C19.9321 8.025 21.3696 6.94286 21.8598 5.4375H19.05C18.9643 5.71875 18.6321 5.925 18.25 5.925C17.5268 5.925 16.95 5.34821 16.95 4.625C16.95 3.90179 17.5268 3.325 18.25 3.325C18.6321 3.325 18.9643 3.53125 19.05 3.8125H21.9375C21.7312 2.33661 20.1321 1.35 18.25 1.35C17.7688 1.35 17.3125 1.44821 16.9062 1.625V6.8625C16.9062 12.4545 12.0196 17.025 6.375 17.025C6.13661 17.025 5.90268 17.0111 5.675 16.9839V10.275C5.675 10.0482 5.57679 9.83661 5.4125 9.6875C5.24821 9.53839 5.03661 9.45446 4.8125 9.45H1.425C0.6375 9.45 0 10.0875 0 10.875V21.15C0 21.9375 0.6375 22.575 1.425 22.575H4.8125C4.8125 23.3625 5.45 24 6.2375 24C7.025 24 7.6625 23.3625 7.6625 22.575H16.3375C16.3375 23.3625 16.975 24 17.7625 24C18.55 24 19.1875 23.3625 19.1875 22.575H22.575C23.3625 22.575 24 21.9375 24 21.15V19.554C23.9991 14.3161 22.7768 9.25536 21.0518 7.33789ZM4.8125 21.225H1.425V10.875H4.8125V21.225Z" /></svg>
             <Input 
                 placeholder="https://www.tiktok.com/@yourprofile" 
                 value={tiktokUrl}
@@ -310,7 +310,7 @@ export default function StepSocials() {
                 </Card>
             )}
             
-            {(youtubeStatus === 'queued' || isYoutubeChannelLoading) && !connectedYouTubeProfile && (
+            {(youtubeStatus === 'queued' || (youtubeStatus === 'loading' && !youtubeChannelData)) && !connectedYouTubeProfile && (
                 <Card className="bg-muted/50">
                     <CardContent className="p-4 flex items-center justify-center gap-4">
                     <Loader2 className="animate-spin h-6 w-6 text-primary" />

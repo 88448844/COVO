@@ -52,6 +52,12 @@ const getChannelIdentifier = (url: string): { type: 'id' | 'username' | 'handle'
             return { type: type as 'id' | 'username' | 'handle', value: match[1] };
         }
     }
+    // A fallback for simple channel URLs without /channel/ or /@/
+    const simpleMatch = url.match(/(?:youtube\.com\/)([a-zA-Z0-9_-]+)/);
+    if (simpleMatch && simpleMatch[1]) {
+        return { type: 'handle', value: simpleMatch[1] };
+    }
+    
     return null;
 };
 
@@ -102,7 +108,7 @@ const getYouTubeChannelData = ai.defineTool(
       // Step 1: Resolve the identifier to a channel ID
       if (identifier.type === 'id') {
           channelId = identifier.value;
-      } else if (identifier.type === 'handle') {
+      } else if (identifier.type === 'handle' || identifier.type === 'username') {
           const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${identifier.value}&type=channel&key=${apiKey}`;
           const searchResponse = await fetch(searchUrl);
           if (!searchResponse.ok) throw new Error('YouTube API Search failed');
@@ -110,14 +116,6 @@ const getYouTubeChannelData = ai.defineTool(
           if (searchData.items && searchData.items.length > 0) {
               const exactMatch = searchData.items.find((item: any) => item.snippet?.customUrl === `@${identifier.value}`);
               channelId = exactMatch ? exactMatch.snippet.channelId : searchData.items[0].snippet.channelId;
-          }
-      } else if (identifier.type === 'username') {
-          const userUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=${identifier.value}&key=${apiKey}`;
-          const userResponse = await fetch(userUrl);
-          if (!userResponse.ok) throw new Error('YouTube API request for username failed');
-          const userData = await userResponse.json() as any;
-          if (userData.items && userData.items.length > 0) {
-              channelId = userData.items[0].id;
           }
       }
 
