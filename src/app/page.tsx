@@ -22,7 +22,7 @@ const menuItems = [
   },
   {
     label: 'For Creators',
-    href: '#',
+    href: '/onboarding/creator',
     ariaLabel: 'For Creators',
     rotation: 8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
@@ -173,7 +173,7 @@ export default function LandingPage() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild>
-                  <Link href="/dashboard">
+                  <Link href="/onboarding/creator">
                     I&apos;m a Creator
                   </Link>
                 </Button>
