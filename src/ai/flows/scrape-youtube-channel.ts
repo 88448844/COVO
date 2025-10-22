@@ -9,7 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, setDoc, doc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import fetch from 'node-fetch';
 
@@ -37,15 +37,19 @@ const ScrapeYouTubeChannelOutputSchema = z.object({
 export type ScrapeYouTubeChannelOutput = z.infer<typeof ScrapeYouTubeChannelOutputSchema>;
 
 
-// Helper to extract channel ID or username from URL
-const getChannelIdentifier = (url: string): string | null => {
-    const patterns = [
-        /(?:youtube\.com\/(?:c\/|channel\/|@))([a-zA-Z0-9_-]+)/,
-        /(?:youtube\.com\/user\/)([a-zA-Z0-9_-]+)/,
-    ];
-    for (const pattern of patterns) {
+// Helper to extract channel ID or username/handle from URL
+const getChannelIdentifier = (url: string): { type: 'id' | 'username' | 'handle' | 'unknown', value: string } | null => {
+    const patterns = {
+        id: /(?:youtube\.com\/channel\/)([a-zA-Z0-9_-]{24})/,
+        username: /(?:youtube\.com\/user\/)([a-zA-Z0-9_-]+)/,
+        handle: /(?:youtube\.com\/@)([a-zA-Z0-9_.-]+)/,
+    };
+
+    for (const [type, pattern] of Object.entries(patterns)) {
         const match = url.match(pattern);
-        if (match && match[1]) return match[1];
+        if (match && match[1]) {
+            return { type: type as 'id' | 'username' | 'handle', value: match[1] };
+        }
     }
     return null;
 };
@@ -66,22 +70,57 @@ const getYouTubeChannelData = ai.defineTool(
     
     const identifier = getChannelIdentifier(input.channelUrl);
     if (!identifier) {
-      throw new Error('Invalid YouTube channel URL. Could not extract channel identifier.');
+      throw new Error('Invalid YouTube channel URL format.');
     }
 
-    // Determine if identifier is a channel ID or username
-    let queryParams: string;
-    if (identifier.startsWith('UC')) { // Channel IDs typically start with UC
-        queryParams = `part=snippet,statistics&id=${identifier}&key=${apiKey}`;
-    } else {
-        queryParams = `part=snippet,statistics&forUsername=${identifier}&key=${apiKey}`;
+    let channelId: string | null = null;
+
+    // Step 1: Resolve the identifier to a channel ID
+    if (identifier.type === 'id') {
+        channelId = identifier.value;
+    } else if (identifier.type === 'handle') {
+        // Use search.list for handles
+        const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${identifier.value}&type=channel&key=${apiKey}`;
+        const searchResponse = await fetch(searchUrl);
+        if (!searchResponse.ok) {
+            const errorBody = await searchResponse.json();
+            throw new Error(`YouTube API Search failed: ${errorBody.error?.message || searchResponse.statusText}`);
+        }
+        const searchData = await searchResponse.json() as any;
+        if (searchData.items && searchData.items.length > 0) {
+            // Find the exact handle match
+            const exactMatch = searchData.items.find((item: any) => item.snippet?.customUrl === `@${identifier.value}`);
+            channelId = exactMatch ? exactMatch.snippet.channelId : null;
+            if (!channelId && searchData.items.length > 0) {
+                // Fallback to the first result if no exact match found
+                 channelId = searchData.items[0].snippet.channelId;
+            }
+        }
+    } else if (identifier.type === 'username') {
+         // Use channels.list for legacy usernames
+        const userUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=${identifier.value}&key=${apiKey}`;
+        const userResponse = await fetch(userUrl);
+         if (!userResponse.ok) {
+            const errorBody = await userResponse.json();
+            throw new Error(`YouTube API request for username failed: ${errorBody.error?.message || userResponse.statusText}`);
+        }
+        const userData = await userResponse.json() as any;
+        if (userData.items && userData.items.length > 0) {
+            channelId = userData.items[0].id;
+        }
     }
 
-    const response = await fetch(`https://www.googleapis.com/youtube/v3/channels?${queryParams}`);
+    if (!channelId) {
+        throw new Error(`Could not resolve YouTube channel for: ${identifier.value}`);
+    }
+    
+    // Step 2: Fetch channel details using the resolved channel ID
+    const channelDetailsUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${channelId}&key=${apiKey}`;
+    const response = await fetch(channelDetailsUrl);
     
     if (!response.ok) {
         const errorBody = await response.json();
-        throw new Error(`YouTube API request failed: ${errorBody.error?.message || response.statusText}`);
+        throw new Error(`YouTube API channels.list request failed: ${errorBody.error?.message || response.statusText}`);
     }
 
     const data = await response.json() as any;
@@ -105,20 +144,20 @@ const getYouTubeChannelData = ai.defineTool(
             thumbnailUrl: snippet.thumbnails?.high?.url || snippet.thumbnails?.default?.url || '',
         },
         totals: {
-            subscriberCount: parseInt(statistics.subscriberCount, 10),
-            viewCount: parseInt(statistics.viewCount, 10),
-            videoCount: parseInt(statistics.videoCount, 10),
+            subscriberCount: parseInt(statistics.subscriberCount, 10) || 0,
+            viewCount: parseInt(statistics.viewCount, 10) || 0,
+            videoCount: parseInt(statistics.videoCount, 10) || 0,
         },
     };
     
     // Also save this data to Firestore
     const { firestore } = initializeFirebase();
-    const channelRef = collection(firestore, 'youtubeChannels');
-    await addDoc(channelRef, {
+    const channelDocRef = doc(firestore, 'youtubeChannels', result.channelId);
+    await setDoc(channelDocRef, {
         ...result,
         url: input.channelUrl,
         lastScrapedAt: serverTimestamp(),
-    });
+    }, { merge: true });
 
     return result;
   }
