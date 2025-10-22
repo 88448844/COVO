@@ -116,7 +116,6 @@ export default function LandingPage() {
           rotation={0}
         />
       </div>
-      <div className="absolute inset-0 -z-10 bg-background/80" />
       <BubbleMenu
         logo={<CovoLogo />}
         items={menuItems}
