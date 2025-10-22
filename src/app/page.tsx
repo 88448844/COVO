@@ -11,7 +11,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import BubbleMenu from '@/components/ui/BubbleMenu';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import LiquidEther from '@/components/ui/LiquidEther';
+import Galaxy from '@/components/ui/galaxy';
 
 const menuItems = [
   {
@@ -157,7 +157,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
       <div className="fixed inset-0 -z-10">
-        <LiquidEther />
+        <Galaxy />
       </div>
       <BubbleMenu
         logo={<CovoLogo />}
