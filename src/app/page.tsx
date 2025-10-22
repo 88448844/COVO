@@ -1,8 +1,14 @@
+'use client';
+
 import CovoLogo from '@/components/covo-logo';
 import { Button } from '@/components/ui/button';
-import Silk from '@/components/ui/silk';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+
+const Silk = dynamic(() => import('@/components/ui/silk'), {
+  ssr: false,
+});
 
 export default function LandingPage() {
   return (
