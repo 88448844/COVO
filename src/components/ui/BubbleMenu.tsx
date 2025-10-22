@@ -181,6 +181,12 @@ export default function BubbleMenu({
     return () => window.removeEventListener('resize', handleResize);
   }, [isMenuOpen, menuItems]);
 
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === overlayRef.current) {
+      handleToggle();
+    }
+  };
+
   return (
     <>
       {/* Workaround for silly Tailwind capabilities */}
@@ -319,13 +325,15 @@ export default function BubbleMenu({
       {showOverlay && (
         <div
           ref={overlayRef}
+          onClick={handleOverlayClick}
           className={[
             'bubble-menu-items',
             useFixedPosition ? 'fixed' : 'absolute',
             'inset-0',
             'flex items-center justify-center',
-            'pointer-events-none',
-            'z-[1000]'
+            'pointer-events-auto',
+            'z-[1000]',
+            'bg-background/80 backdrop-blur-lg'
           ].join(' ')}
           aria-hidden={!isMenuOpen}
         >
@@ -335,8 +343,7 @@ export default function BubbleMenu({
               'list-none m-0 px-6',
               'w-full max-w-[1600px] mx-auto',
               'flex flex-wrap',
-              'gap-x-0 gap-y-1',
-              'pointer-events-auto'
+              'gap-x-0 gap-y-1'
             ].join(' ')}
             role="menu"
             aria-label="Menu links"
@@ -368,7 +375,8 @@ export default function BubbleMenu({
                     'relative',
                     'transition-[background,color] duration-300 ease-in-out',
                     'box-border',
-                    'whitespace-nowrap overflow-hidden'
+                    'whitespace-nowrap overflow-hidden',
+                    'pointer-events-auto'
                   ].join(' ')}
                   style={
                     {
