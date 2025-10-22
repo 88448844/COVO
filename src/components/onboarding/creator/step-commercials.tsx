@@ -3,7 +3,7 @@
 
 import { useFormContext, Controller } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { FormItem, FormLabel, FormControl, FormField } from '@/components/ui/form';
+import { FormItem, FormLabel, FormControl, FormField, FormDescription } from '@/components/ui/form';
 import { Slider } from '@/components/ui/slider';
 import { ChipToggleGroup } from '@/components/ui/chip-toggle-group';
 import { Switch } from '@/components/ui/switch';
