@@ -161,7 +161,7 @@ export default function LandingPage() {
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
       <div className="fixed inset-0 -z-10">
         <Silk
-          color="#1E1234"
+          color="#E5E7EB"
           noiseIntensity={0.2}
           scale={1.2}
           speed={0.3}
