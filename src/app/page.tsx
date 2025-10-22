@@ -8,10 +8,50 @@ import dynamic from 'next/dynamic';
 import TiltedCard from '@/components/ui/TiltedCard';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import BubbleMenu from '@/components/ui/BubbleMenu';
 
 const Silk = dynamic(() => import('@/components/ui/silk'), {
   ssr: false,
 });
+
+const menuItems = [
+  {
+    label: 'For Brands',
+    href: '#',
+    ariaLabel: 'For Brands',
+    rotation: -8,
+    hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
+  },
+  {
+    label: 'For Creators',
+    href: '#',
+    ariaLabel: 'For Creators',
+    rotation: 8,
+    hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
+  },
+  {
+    label: 'Pricing',
+    href: '#',
+    ariaLabel: 'Pricing',
+    rotation: 8,
+    hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
+  },
+    {
+    label: 'Login',
+    href: '/dashboard',
+    ariaLabel: 'Login',
+    rotation: 8,
+    hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
+  },
+  {
+    label: 'Sign Up',
+    href: '/dashboard',
+    ariaLabel: 'Sign Up',
+    rotation: -8,
+    hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
+  }
+];
+
 
 const TikTokFeed = () => {
   const videoPlaceholder = PlaceHolderImages.find(p => p.id === 'tiktok-video-1');
@@ -77,45 +117,11 @@ export default function LandingPage() {
         />
       </div>
       <div className="absolute inset-0 -z-10 bg-background/80" />
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 max-w-screen-2xl items-center">
-          <div className="mr-4 hidden md:flex">
-            <Link href="/" className="mr-6 flex items-center space-x-2">
-              <CovoLogo />
-            </Link>
-            <nav className="flex items-center gap-6 text-sm">
-              <Link
-                href="#"
-                className="transition-colors hover:text-foreground/80 text-foreground/60"
-              >
-                For Brands
-              </Link>
-              <Link
-                href="#"
-                className="transition-colors hover:text-foreground/80 text-foreground/60"
-              >
-                For Creators
-              </Link>
-              <Link
-                href="#"
-                className="transition-colors hover:text-foreground/80 text-foreground/60"
-              >
-                Pricing
-              </Link>
-            </nav>
-          </div>
-          <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-            <nav className="flex items-center">
-              <Button asChild variant="ghost">
-                <Link href="/dashboard">Login</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/dashboard">Sign Up</Link>
-              </Button>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <BubbleMenu
+        logo={<CovoLogo />}
+        items={menuItems}
+        useFixedPosition={true}
+      />
       <main className="flex-1">
         <div className="container relative py-20 md:py-32">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -144,8 +150,8 @@ export default function LandingPage() {
             </div>
              <div className="flex items-center justify-center">
                 <TiltedCard
-                  containerHeight="600px"
-                  containerWidth="300px"
+                  containerHeight="500px"
+                  containerWidth="250px"
                   imageHeight="100%"
                   imageWidth="100%"
                   scaleOnHover={1.05}
