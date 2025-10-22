@@ -41,6 +41,12 @@
       "description": "Thumbnail for campaign 2",
       "imageUrl": "https://images.unsplash.com/photo-1716625301208-d9589e446fa6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcm9kdWN0JTIwbGlmZXN0eWxlfGVufDB8fHx8MTc2MTA3MzkwOXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "product lifestyle"
+    },
+    {
+      "id": "tiktok-video-1",
+      "description": "Placeholder for TikTok style video",
+      "imageUrl": "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1074&q=80",
+      "imageHint": "social media"
     }
   ]
 }
