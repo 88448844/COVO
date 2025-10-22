@@ -11,7 +11,7 @@ import { scrapeYouTubeChannel } from '@/ai/flows/scrape-youtube-channel';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
-import { useAuth, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 // Define the type for the scraped profile data based on your Firestore schema
@@ -47,7 +47,7 @@ type YouTubeChannelData = {
 
 export default function StepSocials() {
   const { setValue, getValues, watch } = useFormContext();
-  const { user } = useAuth();
+  const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   
