@@ -35,6 +35,8 @@ const formSchema = z.object({
   socials: z.array(z.object({
     platform: z.string(),
     handle: z.string(),
+    link: z.string().url(),
+    stats: z.any().optional(),
   })).default([]),
   // Step 3: Niche & Content
   niches: z.array(z.string()).default([]),

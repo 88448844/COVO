@@ -11,10 +11,27 @@ import { FormItem } from '@/components/ui/form';
 
 
 export default function StepPerformance() {
-  const { control } = useFormContext();
+  const { watch } = useFormContext();
+  const socials = watch('socials');
+  
+  const tiktokData = socials?.find((s: any) => s.platform === 'TikTok');
+  const instagramData = socials?.find((s: any) => s.platform === 'Instagram'); // Assuming you might connect IG later
 
-  // Since we are not pulling real data yet, we show a loading/placeholder state
-  const isLoading = true;
+  const isLoading = !socials || socials.length === 0;
+
+  const formatNumber = (num: number | undefined) => {
+    if (num === undefined) return <Skeleton className="h-8 w-24" />;
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return num.toString();
+  };
+
+  const calculateEngagementRate = (stats: any | undefined) => {
+      if (!stats || !stats.videoCount || !stats.followerCount) return 'N/A';
+      // A pseudo engagement rate for TikTok (diggCount / followerCount) as an example
+      const engagement = ((stats.diggCount || 0) / stats.followerCount) * 100;
+      return engagement > 0 ? `${engagement.toFixed(1)}%` : 'N/A';
+  }
 
   return (
     <div className="container py-8">
@@ -29,16 +46,46 @@ export default function StepPerformance() {
         </CardHeader>
         <CardContent className="space-y-8">
             <div className="space-y-6">
-                <div>
+                {socials?.length > 0 ? (
+                  <>
+                    {tiktokData && (
+                        <div>
+                            <h3 className="text-lg font-semibold mb-2">TikTok</h3>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <Card>
+                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                        <CardTitle className="text-sm font-medium">Followers</CardTitle>
+                                        <Users className="h-4 w-4 text-muted-foreground" />
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="text-2xl font-bold">{formatNumber(tiktokData.stats?.followerCount)}</div>
+                                    </CardContent>
+                                </Card>
+                                <Card>
+                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                        <CardTitle className="text-sm font-medium">Eng. Rate</CardTitle>
+                                        <BadgePercent className="h-4 w-4 text-muted-foreground" />
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="text-2xl font-bold">{calculateEngagementRate(tiktokData.stats)}</div>
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </div>
+                    )}
+                    {/* Placeholder for Instagram or other platforms */}
+                  </>
+                ) : (
+                   <div>
                     <h3 className="text-lg font-semibold mb-2">TikTok</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Avg Views</CardTitle>
-                                <Eye className="h-4 w-4 text-muted-foreground" />
+                                <CardTitle className="text-sm font-medium">Followers</CardTitle>
+                                <Users className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
-                                {isLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">48K</div>}
+                                <Skeleton className="h-8 w-24" />
                             </CardContent>
                         </Card>
                         <Card>
@@ -47,35 +94,12 @@ export default function StepPerformance() {
                                 <BadgePercent className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
-                                {isLoading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">6.2%</div>}
+                                <Skeleton className="h-8 w-16" />
                             </CardContent>
                         </Card>
                     </div>
                 </div>
-
-                <div>
-                    <h3 className="text-lg font-semibold mb-2">Instagram</h3>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Avg Reach</CardTitle>
-                                <Eye className="h-4 w-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                {isLoading ? <Skeleton className="h-8 w-20" /> : <div className="text-2xl font-bold">12K</div>}
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Eng. Rate</CardTitle>
-                                <BadgePercent className="h-4 w-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                {isLoading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">3.1%</div>}
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
+                )}
             </div>
 
             <FormItem>
@@ -87,7 +111,7 @@ export default function StepPerformance() {
                     <Skeleton className="h-8 w-20" />
                   </div>
                 ) : (
-                  <p className='text-sm text-muted-foreground'>Audience data will be confirmed here.</p>
+                  <p className='text-sm text-muted-foreground'>Audience data will be confirmed here once available from the API.</p>
                 )}
             </FormItem>
 

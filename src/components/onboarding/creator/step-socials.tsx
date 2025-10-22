@@ -45,27 +45,25 @@ export default function StepSocials() {
         const profileData = await scrapeTikTokProfile({ profileUrl: fakeProfileUrl });
 
         const currentSocials: any[] = getValues('socials') || [];
-        const isConnected = currentSocials.some(s => s.platform === platformName);
+        const existingSocialIndex = currentSocials.findIndex(s => s.platform === platformName);
 
+        const newSocial = {
+            platform: platformName,
+            handle: profileData.uniqueId || 'unknown',
+            link: fakeProfileUrl,
+            stats: profileData.stats,
+            avatar: profileData.avatarThumb,
+        };
+        
         let newSocials;
-        if (isConnected) {
-            // If we want to allow disconnecting
-            // newSocials = currentSocials.filter(s => s.platform !== platformName);
-            // For now, let's assume we don't disconnect here.
-            newSocials = currentSocials;
+        if (existingSocialIndex > -1) {
+            newSocials = [...currentSocials];
+            newSocials[existingSocialIndex] = newSocial;
         } else {
-            const newSocial = {
-                platform: platformName,
-                handle: profileData.uniqueId || 'unknown',
-                followers: profileData.stats?.followerCount,
-                avgViews: profileData.stats?.videoCount ? (profileData.stats.diggCount || 0) / profileData.stats.videoCount : 0,
-                // Add other relevant fields from profileData
-                link: fakeProfileUrl,
-            };
             newSocials = [...currentSocials, newSocial];
         }
 
-        setValue('socials', newSocials);
+        setValue('socials', newSocials, { shouldDirty: true, shouldTouch: true });
         setPlatformStatuses(prev => ({ ...prev, [platformName]: 'connected' }));
         toast({ title: "TikTok Connected!", description: `Successfully fetched data for @${profileData.uniqueId}.` });
     
