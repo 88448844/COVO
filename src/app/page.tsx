@@ -121,9 +121,6 @@ const TikTokFeed = () => {
             data-ai-hint={creatorAvatar?.imageHint}
           />
           <p className="font-bold">@elena_vibes</p>
-           <button className="absolute -bottom-1 -right-1 z-10 grid h-5 w-5 place-items-center rounded-full border-2 border-black bg-primary">
-            <Plus className="h-3 w-3 text-primary-foreground" />
-          </button>
         </div>
         <p className="text-sm">Unboxing the new #CovoCollab kit! ✨ So excited for this campaign!</p>
       </div>
