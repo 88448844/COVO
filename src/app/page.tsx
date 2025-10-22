@@ -11,10 +11,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import BubbleMenu from '@/components/ui/BubbleMenu';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-
-const Silk = dynamic(() => import('@/components/ui/silk'), {
-  ssr: false,
-});
+import LiquidEther from '@/components/ui/LiquidEther';
 
 const menuItems = [
   {
@@ -160,13 +157,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
       <div className="fixed inset-0 -z-10">
-        <Silk
-          color="#E5E7EB"
-          noiseIntensity={0.2}
-          scale={1.2}
-          speed={0.3}
-          rotation={-0.2}
-        />
+        <LiquidEther />
       </div>
       <BubbleMenu
         logo={<CovoLogo />}
@@ -177,7 +168,7 @@ export default function LandingPage() {
         <div className="container relative py-20 md:py-32">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-white">
                 The AI-Powered Influencer
                 <span className="text-primary"> Collaboration</span> Platform
               </h1>
