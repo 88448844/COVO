@@ -97,7 +97,6 @@ const EmojiRain = () => {
 
 
 const TikTokFeed = () => {
-  const creatorAvatar = PlaceHolderImages.find(p => p.id === 'creator-1');
   return (
     <div className="relative h-full w-full overflow-hidden rounded-[2.5rem] bg-black">
        <video
@@ -111,14 +110,6 @@ const TikTokFeed = () => {
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
       <div className="absolute bottom-0 left-0 p-4 text-white">
         <div className="flex items-center gap-2 mb-2">
-          <Image
-            src={creatorAvatar?.imageUrl || ''}
-            alt={creatorAvatar?.imageHint || 'creator avatar'}
-            width={40}
-            height={40}
-            className="rounded-full border-2 border-white"
-            data-ai-hint={creatorAvatar?.imageHint}
-          />
           <p className="font-bold">@elena_vibes</p>
         </div>
         <p className="text-sm">Unboxing the new #CovoCollab kit! ✨ So excited for this campaign!</p>
@@ -167,7 +158,7 @@ export default function LandingPage() {
                 Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
               </p>
               <div className="mt-10 flex justify-center lg:justify-start gap-4">
-                <Button size="lg" asChild>
+                <Button size="lg" asChild className="bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-500 hover:to-indigo-600 text-white">
                   <Link href="/dashboard">
                     I&apos;m a Brand
                     <ArrowRight className="ml-2 h-5 w-5" />
