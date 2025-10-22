@@ -98,7 +98,6 @@ export function RecentCampaigns() {
                         ? 'secondary'
                         : 'outline'
                     }
-                    className={campaign.status === 'Active' ? 'bg-green-600/80 text-white' : ''}
                   >
                     {campaign.status}
                   </Badge>
