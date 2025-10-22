@@ -107,7 +107,7 @@ const TikTokFeed = () => {
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
-      <div className="absolute inset-0 -z-10 h-full w-full">
+      <div className="fixed inset-0 -z-10">
         <Silk
           color="#120B1E"
           noiseIntensity={0.2}

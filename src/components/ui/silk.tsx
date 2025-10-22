@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable react/no-unknown-property */
-import React, from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { RootState } from '@react-three/fiber'; // <- type-only
 import { Color, Mesh, ShaderMaterial } from 'three';
@@ -95,7 +95,7 @@ interface SilkPlaneProps {
 const SilkPlane = React.forwardRef<Mesh, SilkPlaneProps>(function SilkPlane({ uniforms }, ref) {
   const { viewport } = useThree();
 
-  React.useEffect(() => {
+  useEffect(() => {
     const mesh = ref as React.MutableRefObject<Mesh | null>;
     if (mesh.current) {
       mesh.current.scale.set(viewport.width, viewport.height, 1);
@@ -130,9 +130,9 @@ export interface SilkProps {
 }
 
 const Silk: React.FC<SilkProps> = ({ speed = 5, scale = 1, color = '#7B7481', noiseIntensity = 1.5, rotation = 0 }) => {
-  const meshRef = React.useRef<Mesh>(null);
+  const meshRef = useRef<Mesh>(null);
 
-  const uniforms = React.useMemo<SilkUniforms>(
+  const uniforms = useMemo<SilkUniforms>(
     () => ({
       uSpeed: { value: speed },
       uScale: { value: scale },
@@ -151,4 +151,4 @@ const Silk: React.FC<SilkProps> = ({ speed = 5, scale = 1, color = '#7B7481', no
   );
 };
 
-export default Silk
+export default Silk;
