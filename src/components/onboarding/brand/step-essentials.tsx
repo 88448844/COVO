@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, Controller } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { ChipToggleGroup } from '@/components/ui/chip-toggle-group';
 import { UploadCloud } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
 
 const industries = [
   { label: 'Fashion', value: 'fashion' },
@@ -51,6 +53,19 @@ export default function StepEssentials() {
   const { control, watch, setValue } = useFormContext();
   const sizeBandValue = watch('sizeBand');
   const sizeBandIndex = sizeBands.indexOf(sizeBandValue) || 0;
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setValue('logo', file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
     <div className="container py-8">
@@ -64,18 +79,22 @@ export default function StepEssentials() {
             <FormField
               control={control}
               name="logo"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Logo / Brand Kit</FormLabel>
                   <FormControl>
-                    <div className="flex items-center justify-center w-full">
+                     <div className="flex items-center justify-center w-full">
                         <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted hover:bg-muted/80">
-                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                                <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                                <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF</p>
-                            </div>
-                            <Input id="dropzone-file" type="file" className="hidden" onChange={(e) => field.onChange(e.target.files)} />
+                            {logoPreview ? (
+                              <Image src={logoPreview} alt="Logo Preview" width={100} height={100} className="object-contain h-full" />
+                            ) : (
+                              <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                  <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                                  <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                  <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF</p>
+                              </div>
+                            )}
+                            <Input id="dropzone-file" type="file" className="hidden" onChange={handleLogoChange} accept="image/*" />
                         </label>
                     </div> 
                   </FormControl>
@@ -94,8 +113,8 @@ export default function StepEssentials() {
                       <FormControl>
                         <Input placeholder="yourbrand.com" {...field} />
                       </FormControl>
-                      <Button>Yes</Button>
-                      <Button variant="outline">No</Button>
+                      <Button type="button">Yes</Button>
+                      <Button type="button" variant="outline">No</Button>
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -117,7 +136,7 @@ export default function StepEssentials() {
             </div>
           </div>
           
-          <FormField
+          <Controller
             control={control}
             name="industry"
             render={({ field }) => (
@@ -136,7 +155,7 @@ export default function StepEssentials() {
             )}
           />
 
-          <FormField
+          <Controller
             control={control}
             name="regions"
             render={({ field }) => (
@@ -174,7 +193,7 @@ export default function StepEssentials() {
             )}
           />
 
-          <FormField
+          <Controller
             control={control}
             name="goals"
             render={({ field }) => (
