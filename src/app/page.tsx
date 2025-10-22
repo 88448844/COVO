@@ -6,7 +6,6 @@ import { ArrowRight, Heart, MessageCircle, Send } from 'lucide-react';
 import Link from 'next/link';
 import TiltedCard from '@/components/ui/TiltedCard';
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import BubbleMenu from '@/components/ui/BubbleMenu';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
@@ -158,7 +157,7 @@ export default function LandingPage() {
                 Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
               </p>
               <div className="mt-10 flex justify-center lg:justify-start gap-4">
-                <Button size="lg" asChild className="bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-500 hover:to-indigo-600 text-white">
+                <Button size="lg" asChild>
                   <Link href="/dashboard">
                     I&apos;m a Brand
                     <ArrowRight className="ml-2 h-5 w-5" />
