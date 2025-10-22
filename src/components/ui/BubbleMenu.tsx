@@ -333,7 +333,7 @@ export default function BubbleMenu({
             'flex items-center justify-center',
             'pointer-events-auto',
             'z-[1000]',
-            'bg-background/80 backdrop-blur-lg'
+            'bg-background/90 backdrop-blur-lg'
           ].join(' ')}
           aria-hidden={!isMenuOpen}
         >
