@@ -1229,3 +1229,4 @@ export default function LiquidEther({
     />
   );
 }
+lets get this on the landing page

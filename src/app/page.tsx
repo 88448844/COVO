@@ -10,7 +10,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import BubbleMenu from '@/components/ui/BubbleMenu';
 
-const LiquidEther = dynamic(() => import('@/components/ui/LiquidEther'), {
+const Silk = dynamic(() => import('@/components/ui/silk'), {
   ssr: false,
 });
 
@@ -107,24 +107,15 @@ const TikTokFeed = () => {
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
-       <LiquidEther
-        className="absolute inset-0 -z-10 h-full w-full"
-        colors={[ '#5227FF', '#FF9FFC', '#B19EEF' ]}
-        mouseForce={20}
-        cursorSize={100}
-        isViscous={false}
-        viscous={30}
-        iterationsViscous={32}
-        iterationsPoisson={32}
-        resolution={0.5}
-        isBounce={false}
-        autoDemo={true}
-        autoSpeed={0.5}
-        autoIntensity={2.2}
-        takeoverDuration={0.25}
-        autoResumeDelay={3000}
-        autoRampDuration={0.6}
-      />
+      <div className="absolute inset-0 -z-10 h-full w-full">
+        <Silk
+          color="#120B1E"
+          noiseIntensity={0.2}
+          scale={1.2}
+          speed={0.3}
+          rotation={-0.2}
+        />
+      </div>
       <BubbleMenu
         logo={<CovoLogo />}
         items={menuItems}
