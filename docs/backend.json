@@ -1,0 +1,948 @@
+{
+  "entities": {
+    "Brand": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Brand",
+      "type": "object",
+      "description": "Represents a brand using the Covo platform, capturing onboarding and profile information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Brand entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to BrandIdentity. (Relationship: Brand 1:1 BrandIdentity)"
+        },
+        "commerceId": {
+          "type": "string",
+          "description": "Reference to BrandCommerce. (Relationship: Brand 1:1 BrandCommerce)"
+        },
+        "audienceId": {
+          "type": "string",
+          "description": "Reference to BrandAudience. (Relationship: Brand 1:1 BrandAudience)"
+        },
+        "creatorPrefsId": {
+          "type": "string",
+          "description": "Reference to BrandCreatorPreferences. (Relationship: Brand 1:1 BrandCreatorPreferences)"
+        },
+        "complianceId": {
+          "type": "string",
+          "description": "Reference to BrandCompliance. (Relationship: Brand 1:1 BrandCompliance)"
+        },
+        "budgetId": {
+          "type": "string",
+          "description": "Reference to BrandBudget. (Relationship: Brand 1:1 BrandBudget)"
+        },
+        "assetsId": {
+          "type": "string",
+          "description": "Reference to BrandAssets. (Relationship: Brand 1:1 BrandAssets)"
+        },
+        "routingId": {
+          "type": "string",
+          "description": "Reference to BrandRouting. (Relationship: Brand 1:1 BrandRouting)"
+        },
+        "aiProfileId": {
+          "type": "string",
+          "description": "Reference to BrandAIProfile. (Relationship: Brand 1:1 BrandAIProfile)"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "commerceId",
+        "audienceId",
+        "creatorPrefsId",
+        "complianceId",
+        "budgetId",
+        "assetsId",
+        "routingId",
+        "aiProfileId"
+      ]
+    },
+    "BrandIdentity": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandIdentity",
+      "type": "object",
+      "description": "Represents the identity details of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandIdentity entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the brand."
+        },
+        "domain": {
+          "type": "string",
+          "description": "The domain of the brand's website."
+        },
+        "industry": {
+          "type": "array",
+          "description": "The industries the brand operates in.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regions": {
+          "type": "array",
+          "description": "The regions the brand primarily targets.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sizeBand": {
+          "type": "string",
+          "description": "The size of the company (e.g., 1-10, 11-50)."
+        },
+        "goals": {
+          "type": "array",
+          "description": "The goals the brand has for influencer collaborations.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "domain",
+        "industry",
+        "regions",
+        "sizeBand",
+        "goals"
+      ]
+    },
+    "BrandCommerce": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandCommerce",
+      "type": "object",
+      "description": "Represents the commerce and tracking details of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandCommerce entity."
+        },
+        "shopPlatform": {
+          "type": "array",
+          "description": "The e-commerce platforms the brand uses.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "connected": {
+          "type": "array",
+          "description": "The marketing and analytics platforms connected to the brand.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "canShip": {
+          "type": "boolean",
+          "description": "Indicates whether the brand can ship products to creators."
+        },
+        "canCodes": {
+          "type": "boolean",
+          "description": "Indicates whether the brand can generate unique discount codes for creators."
+        },
+        "utmTemplate": {
+          "type": "string",
+          "description": "The UTM template used by the brand for tracking."
+        }
+      },
+      "required": [
+        "id",
+        "shopPlatform",
+        "connected",
+        "canShip",
+        "canCodes",
+        "utmTemplate"
+      ]
+    },
+    "BrandAudience": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandAudience",
+      "type": "object",
+      "description": "Represents the target audience and positioning of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandAudience entity."
+        },
+        "personas": {
+          "type": "array",
+          "description": "The personas that represent the brand's ideal customers.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ageRangeStart": {
+          "type": "number",
+          "description": "The minimum age of the target audience."
+        },
+        "ageRangeEnd": {
+          "type": "number",
+          "description": "The maximum age of the target audience."
+        },
+        "geos": {
+          "type": "array",
+          "description": "The geographic locations the brand targets.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "valueProps": {
+          "type": "array",
+          "description": "The value propositions of the brand.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tone": {
+          "type": "array",
+          "description": "The tone of voice the brand uses.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "personas",
+        "ageRangeStart",
+        "ageRangeEnd",
+        "geos",
+        "valueProps",
+        "tone"
+      ]
+    },
+    "BrandCreatorPreferences": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandCreatorPreferences",
+      "type": "object",
+      "description": "Represents the creator preferences of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandCreatorPreferences entity."
+        },
+        "tiers": {
+          "type": "array",
+          "description": "The preferred creator tiers for the brand.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "platforms": {
+          "type": "array",
+          "description": "The platforms the brand cares about.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "formats": {
+          "type": "array",
+          "description": "The content formats the brand prefers.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "aesthetics": {
+          "type": "array",
+          "description": "The aesthetics the brand prefers.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "noTopics": {
+          "type": "array",
+          "description": "The topics the brand does not want creators to cover.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "diversity": {
+          "type": "array",
+          "description": "The diversity representation priorities for the brand.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "tiers",
+        "platforms",
+        "formats",
+        "aesthetics",
+        "noTopics",
+        "diversity"
+      ]
+    },
+    "BrandCompliance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandCompliance",
+      "type": "object",
+      "description": "Represents the compliance and approval requirements of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandCompliance entity."
+        },
+        "needsPreApproval": {
+          "type": "boolean",
+          "description": "Indicates whether legal/medical claims require pre-approval."
+        },
+        "claimsRestricted": {
+          "type": "boolean",
+          "description": "Indicates whether claims are restricted."
+        },
+        "rightsType": {
+          "type": "string",
+          "description": "The type of usage rights needed."
+        },
+        "rightsDurationDays": {
+          "type": "number",
+          "description": "The duration of usage rights needed in days."
+        },
+        "whitelisting": {
+          "type": "boolean",
+          "description": "Indicates whether whitelisting for paid ads is allowed."
+        },
+        "guidelinesFiles": {
+          "type": "array",
+          "description": "References to BrandGuidelineFile. (Relationship: BrandCompliance 1:N BrandGuidelineFile)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "needsPreApproval",
+        "claimsRestricted",
+        "rightsType",
+        "rightsDurationDays",
+        "whitelisting",
+        "guidelinesFiles"
+      ]
+    },
+    "BrandBudget": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandBudget",
+      "type": "object",
+      "description": "Represents the budget and incentives a brand offers for collaborations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandBudget entity."
+        },
+        "monthly": {
+          "type": "number",
+          "description": "The monthly budget for creator collaborations."
+        },
+        "comp": {
+          "type": "array",
+          "description": "The compensation mix offered by the brand.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "targetCPA": {
+          "type": "number",
+          "description": "The target CPA/ROAS for the brand."
+        },
+        "startWindow": {
+          "type": "string",
+          "description": "The timeframe for when the brand wants to start collaborations."
+        }
+      },
+      "required": [
+        "id",
+        "monthly",
+        "comp",
+        "startWindow"
+      ]
+    },
+    "BrandAssets": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandAssets",
+      "type": "object",
+      "description": "Represents the assets a brand provides for collaborations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandAssets entity."
+        },
+        "logos": {
+          "type": "array",
+          "description": "References to LogoFile. (Relationship: BrandAssets 1:N LogoFile)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "creatives": {
+          "type": "array",
+          "description": "References to CreativeFile. (Relationship: BrandAssets 1:N CreativeFile)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "instagram": {
+          "type": "string",
+          "description": "The brand's Instagram handle."
+        },
+        "tiktok": {
+          "type": "string",
+          "description": "The brand's TikTok handle."
+        },
+        "youtube": {
+          "type": "string",
+          "description": "The brand's YouTube handle."
+        },
+        "x": {
+          "type": "string",
+          "description": "The brand's X handle."
+        },
+        "facebook": {
+          "type": "string",
+          "description": "The brand's Facebook handle."
+        },
+        "linkedin": {
+          "type": "string",
+          "description": "The brand's LinkedIn handle."
+        },
+        "topSkus": {
+          "type": "array",
+          "description": "The brand's top SKUs.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "voiceNote": {
+          "type": "string",
+          "description": "Reference to VoiceNoteFile. (Relationship: BrandAssets 1:1 VoiceNoteFile)"
+        }
+      },
+      "required": [
+        "id",
+        "logos",
+        "creatives",
+        "topSkus"
+      ]
+    },
+    "BrandRouting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandRouting",
+      "type": "object",
+      "description": "Represents the routing and notification preferences of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandRouting entity."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the person completing the onboarding."
+        },
+        "approver": {
+          "type": "string",
+          "description": "The person who signs off on collaborations."
+        },
+        "notify": {
+          "type": "array",
+          "description": "The preferred notification methods for updates.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "approver",
+        "notify"
+      ]
+    },
+    "BrandAIProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandAIProfile",
+      "type": "object",
+      "description": "Represents the AI-generated profile of a brand.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandAIProfile entity."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A summary of the brand (mission, product, audience, regions)."
+        },
+        "palette": {
+          "type": "array",
+          "description": "The color palette extracted from the brand's logo/kit.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "moodTags": {
+          "type": "array",
+          "description": "The mood tags extracted from the brand's aesthetic picks and uploads.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dos": {
+          "type": "array",
+          "description": "A list of what the AI considers to be things the brand wants creators to do, based on its settings.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "donts": {
+          "type": "array",
+          "description": "A list of what the AI considers to be things the brand doesn't want creators to do, based on its settings.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "summary",
+        "palette",
+        "moodTags",
+        "dos",
+        "donts"
+      ]
+    },
+    "BrandGuidelineFile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BrandGuidelineFile",
+      "type": "object",
+      "description": "Represents a brand guideline file associated with a brand's compliance requirements.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BrandGuidelineFile entity."
+        },
+        "brandComplianceId": {
+          "type": "string",
+          "description": "Reference to BrandCompliance. (Relationship: BrandCompliance 1:N BrandGuidelineFile)"
+        },
+        "filename": {
+          "type": "string",
+          "description": "The name of the guideline file."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL where the guideline file is stored.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "brandComplianceId",
+        "filename",
+        "url"
+      ]
+    },
+    "LogoFile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LogoFile",
+      "type": "object",
+      "description": "Represents a logo file associated with a brand's assets.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LogoFile entity."
+        },
+        "brandAssetsId": {
+          "type": "string",
+          "description": "Reference to BrandAssets. (Relationship: BrandAssets 1:N LogoFile)"
+        },
+        "filename": {
+          "type": "string",
+          "description": "The name of the logo file."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL where the logo file is stored.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "brandAssetsId",
+        "filename",
+        "url"
+      ]
+    },
+    "CreativeFile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CreativeFile",
+      "type": "object",
+      "description": "Represents a creative file associated with a brand's assets.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CreativeFile entity."
+        },
+        "brandAssetsId": {
+          "type": "string",
+          "description": "Reference to BrandAssets. (Relationship: BrandAssets 1:N CreativeFile)"
+        },
+        "filename": {
+          "type": "string",
+          "description": "The name of the creative file."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL where the creative file is stored.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "brandAssetsId",
+        "filename",
+        "url"
+      ]
+    },
+    "VoiceNoteFile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VoiceNoteFile",
+      "type": "object",
+      "description": "Represents a voice note file associated with a brand's assets.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VoiceNoteFile entity."
+        },
+        "brandAssetsId": {
+          "type": "string",
+          "description": "Reference to BrandAssets. (Relationship: BrandAssets 1:1 VoiceNoteFile)"
+        },
+        "filename": {
+          "type": "string",
+          "description": "The name of the voice note file."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL where the voice note file is stored.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "brandAssetsId",
+        "filename",
+        "url"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/brands/{brandId}",
+        "definition": {
+          "entityName": "Brand",
+          "schema": {
+            "$ref": "#/backend/entities/Brand"
+          },
+          "description": "Represents a brand. Acts as a root for all brand-related data.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/identity/{brandIdentityId}",
+        "definition": {
+          "entityName": "BrandIdentity",
+          "schema": {
+            "$ref": "#/backend/entities/BrandIdentity"
+          },
+          "description": "Stores identity details for a brand. Nested under the brand document for data locality and easy retrieval.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandIdentityId",
+              "description": "The unique identifier for the BrandIdentity document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/commerce/{brandCommerceId}",
+        "definition": {
+          "entityName": "BrandCommerce",
+          "schema": {
+            "$ref": "#/backend/entities/BrandCommerce"
+          },
+          "description": "Stores commerce-related information for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandCommerceId",
+              "description": "The unique identifier for the BrandCommerce document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/audience/{brandAudienceId}",
+        "definition": {
+          "entityName": "BrandAudience",
+          "schema": {
+            "$ref": "#/backend/entities/BrandAudience"
+          },
+          "description": "Stores audience and positioning details for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandAudienceId",
+              "description": "The unique identifier for the BrandAudience document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/creatorPreferences/{brandCreatorPreferencesId}",
+        "definition": {
+          "entityName": "BrandCreatorPreferences",
+          "schema": {
+            "$ref": "#/backend/entities/BrandCreatorPreferences"
+          },
+          "description": "Stores creator preferences for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandCreatorPreferencesId",
+              "description": "The unique identifier for the BrandCreatorPreferences document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/compliance/{brandComplianceId}",
+        "definition": {
+          "entityName": "BrandCompliance",
+          "schema": {
+            "$ref": "#/backend/entities/BrandCompliance"
+          },
+          "description": "Stores compliance and approval requirements for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandComplianceId",
+              "description": "The unique identifier for the BrandCompliance document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/compliance/{brandComplianceId}/guidelines/{brandGuidelineFileId}",
+        "definition": {
+          "entityName": "BrandGuidelineFile",
+          "schema": {
+            "$ref": "#/backend/entities/BrandGuidelineFile"
+          },
+          "description": "Stores BrandGuidelineFile related to a BrandCompliance document. Nested under the compliance document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandComplianceId",
+              "description": "The unique identifier for the BrandCompliance document."
+            },
+            {
+              "name": "brandGuidelineFileId",
+              "description": "The unique identifier for the BrandGuidelineFile document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/budget/{brandBudgetId}",
+        "definition": {
+          "entityName": "BrandBudget",
+          "schema": {
+            "$ref": "#/backend/entities/BrandBudget"
+          },
+          "description": "Stores budget and incentive details for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandBudgetId",
+              "description": "The unique identifier for the BrandBudget document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/assets/{brandAssetsId}",
+        "definition": {
+          "entityName": "BrandAssets",
+          "schema": {
+            "$ref": "#/backend/entities/BrandAssets"
+          },
+          "description": "Stores asset details for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandAssetsId",
+              "description": "The unique identifier for the BrandAssets document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/assets/{brandAssetsId}/logos/{logoFileId}",
+        "definition": {
+          "entityName": "LogoFile",
+          "schema": {
+            "$ref": "#/backend/entities/LogoFile"
+          },
+          "description": "Stores LogoFiles related to a BrandAssets document. Nested under the BrandAssets document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandAssetsId",
+              "description": "The unique identifier for the BrandAssets document."
+            },
+            {
+              "name": "logoFileId",
+              "description": "The unique identifier for the LogoFile document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/assets/{brandAssetsId}/creatives/{creativeFileId}",
+        "definition": {
+          "entityName": "CreativeFile",
+          "schema": {
+            "$ref": "#/backend/entities/CreativeFile"
+          },
+          "description": "Stores CreativeFiles related to a BrandAssets document. Nested under the BrandAssets document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandAssetsId",
+              "description": "The unique identifier for the BrandAssets document."
+            },
+            {
+              "name": "creativeFileId",
+              "description": "The unique identifier for the CreativeFile document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/assets/{brandAssetsId}/voiceNote/{voiceNoteFileId}",
+        "definition": {
+          "entityName": "VoiceNoteFile",
+          "schema": {
+            "$ref": "#/backend/entities/VoiceNoteFile"
+          },
+          "description": "Stores VoiceNoteFile related to a BrandAssets document. Nested under the BrandAssets document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandAssetsId",
+              "description": "The unique identifier for the BrandAssets document."
+            },
+            {
+              "name": "voiceNoteFileId",
+              "description": "The unique identifier for the VoiceNoteFile document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/routing/{brandRoutingId}",
+        "definition": {
+          "entityName": "BrandRouting",
+          "schema": {
+            "$ref": "#/backend/entities/BrandRouting"
+          },
+          "description": "Stores routing and notification preferences for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandRoutingId",
+              "description": "The unique identifier for the BrandRouting document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/brands/{brandId}/aiProfile/{brandAIProfileId}",
+        "definition": {
+          "entityName": "BrandAIProfile",
+          "schema": {
+            "$ref": "#/backend/entities/BrandAIProfile"
+          },
+          "description": "Stores AI-generated profile details for a brand. Nested under the brand document.",
+          "params": [
+            {
+              "name": "brandId",
+              "description": "The unique identifier for the brand."
+            },
+            {
+              "name": "brandAIProfileId",
+              "description": "The unique identifier for the BrandAIProfile document."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the brand onboarding process and the core features of the Covo platform, prioritizing authorization independence, clarity, and scalability. It leverages structural segregation and denormalization to ensure secure and efficient data access. Each brand will have a root level document with subcollections holding the related entities, thus ensuring data locality and ease of management.\n\nThe design emphasizes Authorization Independence by avoiding `get()` calls in security rules. This is achieved by creating a dedicated collection for each entity (BrandIdentity, BrandCommerce, etc.), each with its own document ID. This ensures that all data required to authorize operations on a given document is present within the document itself or accessible through `request.auth.uid`.\n\nThe structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of brand data into separate collections (BrandIdentity, BrandCommerce, etc.) ensures that list operations can be securely performed on each entity without exposing sensitive data from other entities. Security rules can be applied at the collection level to control access to each entity.\n*   **Data Integrity:** By nesting related entities under the `/brands/{brandId}` path, the structure maintains the integrity of the relationship between a Brand and its associated data. Firestore's atomic operations (transactions and batches) can be used to ensure that changes to a Brand and its related entities are consistent."
+  }
+}
