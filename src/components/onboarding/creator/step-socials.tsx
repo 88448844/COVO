@@ -185,30 +185,28 @@ export default function StepSocials() {
         return;
     }
     setYoutubeStatus('loading');
+
+    const identifier = getChannelIdentifier(youtubeUrl);
+    if (!identifier) {
+        toast({ variant: 'destructive', title: 'Invalid URL', description: 'Could not extract a channel ID or handle from the URL.' });
+        setYoutubeStatus('error');
+        return;
+    }
+    // For listening, we need a stable ID. We'll use handle/username as a stand-in if no ID is present.
+    setYoutubeChannelId(identifier.value);
+
     try {
-        const result = await scrapeYouTubeChannel({ channelUrl: youtubeUrl, requestedBy: user.uid });
-        // If the API call falls back to the queue
-        if (result.jobId) {
-            setYoutubeStatus('queued');
-            // Extract channel ID or handle from URL to use as a document ID for listening
-            const idMatch = getChannelIdentifier(youtubeUrl);
-            if (idMatch?.type === 'id') {
-                setYoutubeChannelId(idMatch.value);
-            } // Note: This is a simplification. A real implementation might need to listen to the job result.
-            toast({ title: "YouTube Scrape Queued", description: "The API failed, so we've queued a manual scrape. This may take a few minutes." });
-        } else if (result.channelId) {
-            // API call was successful
-            setYoutubeChannelId(result.channelId); // This will trigger the useDoc listener
-        } else {
-             throw new Error("Invalid response from YouTube scrape flow.");
-        }
+        await scrapeYouTubeChannel({ channelUrl: youtubeUrl, requestedBy: user.uid });
+        setYoutubeStatus('queued');
+        toast({ title: "YouTube Scrape Queued", description: "Your channel is being scraped. This may take a few minutes." });
+
     } catch (error) {
-        console.error(`Failed to fetch YouTube data:`, error);
+        console.error(`Failed to queue YouTube scrape job:`, error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         toast({ 
             variant: "destructive", 
-            title: "Connection Failed", 
-            description: `Could not fetch data for that URL. ${errorMessage}`
+            title: "Queue Failed", 
+            description: `Could not add scrape job to the queue. ${errorMessage}`
         });
         setYoutubeStatus('error');
     }
@@ -310,7 +308,7 @@ export default function StepSocials() {
                 </Card>
             )}
             
-            {(youtubeStatus === 'queued' || (youtubeStatus === 'loading' && !youtubeChannelData)) && !connectedYouTubeProfile && (
+            {(youtubeStatus === 'queued' || isYoutubeChannelLoading) && !connectedYouTubeProfile && (
                 <Card className="bg-muted/50">
                     <CardContent className="p-4 flex items-center justify-center gap-4">
                     <Loader2 className="animate-spin h-6 w-6 text-primary" />
