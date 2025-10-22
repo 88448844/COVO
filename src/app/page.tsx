@@ -140,6 +140,8 @@ const TikTokFeed = () => {
 }
 
 export default function LandingPage() {
+  const [showSecondPart, setShowSecondPart] = useState(false);
+
   return (
     <div className="flex flex-col min-h-screen bg-transparent text-foreground">
       <BubbleMenu
@@ -153,19 +155,22 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground">
                 <SplitText
-                  text="Turn Influence into Revenue— "
+                  text="Turn Influence into Revenue "
                   splitType="chars"
                   tag="span"
                   className="inline-block"
                   textAlign="inherit"
+                  onLetterAnimationComplete={() => setShowSecondPart(true)}
                 />
-                <SplitText
-                  text="Automatically."
-                  splitType="chars"
-                  tag="span"
-                  className="text-primary inline-block"
-                  textAlign="inherit"
-                />
+                {showSecondPart && (
+                  <SplitText
+                    text="Automatically."
+                    splitType="chars"
+                    tag="span"
+                    className="text-primary inline-block"
+                    textAlign="inherit"
+                  />
+                )}
               </h1>
               <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
                 Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
