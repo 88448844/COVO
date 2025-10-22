@@ -38,6 +38,12 @@ export default function StepSocials() {
 
     try {
       const data = await scrapeTikTokProfile({ profileUrl });
+      
+      // Additional validation to ensure we have the data we need
+      if (!data || !data.uniqueId) {
+        throw new Error("Scraped data is incomplete. 'uniqueId' is missing.");
+      }
+      
       setProfileData(data);
 
       const currentSocials: any[] = getValues('socials') || [];
@@ -46,7 +52,7 @@ export default function StepSocials() {
       
       const newSocial = {
         platform: platformName,
-        handle: data.uniqueId || 'unknown',
+        handle: data.uniqueId,
         link: profileUrl,
         stats: data.stats,
         avatar: data.avatarThumb,
@@ -66,7 +72,12 @@ export default function StepSocials() {
 
     } catch (error) {
       console.error(`Failed to connect TikTok:`, error);
-      toast({ variant: 'destructive', title: "Connection Failed", description: `Could not fetch data for that URL.` });
+      const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+      toast({ 
+        variant: "destructive", 
+        title: "Connection Failed", 
+        description: `Could not fetch data for that URL. Please check the link and try again. (${errorMessage})` 
+      });
       setStatus('error');
     }
   };

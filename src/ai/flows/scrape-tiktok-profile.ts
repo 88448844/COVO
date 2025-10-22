@@ -68,11 +68,15 @@ const getTikTokProfileData = ai.defineTool(
       }
       
       const data = await response.json();
+      // Apify returns an array. If it's empty, or the first item is empty, it means no profile was found.
+      if (!Array.isArray(data) || data.length === 0 || !data[0].uniqueId) {
+        throw new Error('No profile data returned from Apify. The URL might be invalid or the profile private.');
+      }
       return data as z.infer<typeof ScrapeTikTokProfileOutputSchema>[];
 
     } catch (error) {
       console.error('Error calling Apify API:', error);
-      throw new Error('Failed to fetch data from Apify TikTok scraper.');
+      throw new Error(`Failed to fetch data from Apify TikTok scraper. ${error instanceof Error ? error.message : 'An unknown error occurred'}`);
     }
   }
 );
@@ -86,10 +90,8 @@ const scrapeTikTokProfileFlow = ai.defineFlow(
   },
   async (input) => {
     const profileData = await getTikTokProfileData(input);
-    if (!profileData || profileData.length === 0) {
-      throw new Error('No profile data returned from Apify.');
-    }
-    // Return the first profile found, as we only request one.
+    
+    // The tool now ensures there's at least one item, so this check is safer.
     return profileData[0];
   }
 );
