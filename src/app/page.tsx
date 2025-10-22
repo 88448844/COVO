@@ -107,7 +107,7 @@ const TikTokFeed = () => {
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <div className="absolute inset-0 -z-10 h-full w-full">
+      <div className="absolute inset-0 -z-10 h-full w-full pointer-events-auto">
         <LiquidEther
             colors={[ '#5227FF', '#FF9FFC', '#B19EEF' ]}
             mouseForce={20}
