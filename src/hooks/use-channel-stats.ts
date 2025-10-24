@@ -1,3 +1,5 @@
+'use client';
+
 // app/hooks/useChannelStats.ts
 import { httpsCallable } from "firebase/functions";
 import { useFunctions } from "@/firebase";
@@ -31,7 +33,11 @@ export function useChannelStats() {
       const res = await callable({ url, sampleN });
       setData(res.data as ChannelStats);
     } catch (e: any) {
-      setError(e?.message ?? "Failed to fetch stats");
+      if (e.code === 'internal') {
+        setError("The 'getYoutubeChannelStats' function is not deployed or has an error. Please deploy it using the Firebase CLI and try again.");
+      } else {
+        setError(e?.message ?? "Failed to fetch stats");
+      }
     } finally {
       setLoading(false);
     }
