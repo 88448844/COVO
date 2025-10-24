@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFormContext } from 'react-hook-form';
@@ -7,12 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Check, Link as LinkIcon, Loader2, Youtube } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { scrapeTikTokProfile } from '@/ai/flows/scrape-tiktok-profile';
-import { scrapeYouTubeChannel } from '@/ai/flows/scrape-youtube-channel';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
 import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { useChannelStats } from '@/hooks/use-channel-stats';
 
 // Define the type for the scraped profile data based on your Firestore schema
 type TikTokProfileData = {
@@ -40,7 +39,8 @@ export default function StepSocials() {
   const [youtubeUrl, setYoutubeUrl] = useState('');
 
   const [tiktokStatus, setTiktokStatus] = useState<'idle' | 'loading' | 'queued' | 'error' | 'success'>('idle');
-  const [youtubeStatus, setYoutubeStatus] = useState<'idle' | 'loading' | 'queued' | 'success' | 'error'>('idle');
+  const { loading: isYoutubeLoading, data: youtubeData, error: youtubeError, fetchStats: fetchYouTubeStats } = useChannelStats();
+
 
   const [tiktokHandle, setTiktokHandle] = useState<string | null>(null);
 
@@ -129,29 +129,40 @@ export default function StepSocials() {
       toast({ variant: 'destructive', title: 'Please enter a URL' });
       return;
     }
-    if (!user) {
-        toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be signed in to connect an account.' });
-        return;
-    }
-    setYoutubeStatus('loading');
-
-    try {
-        await scrapeYouTubeChannel({ channelUrl: youtubeUrl, requestedBy: user.uid });
-        setYoutubeStatus('queued');
-        toast({ title: "YouTube Scrape Queued", description: "Your channel is being scraped. This may take a few minutes." });
-
-    } catch (error) {
-        console.error(`Failed to queue YouTube scrape job:`, error);
-        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-        toast({ 
-            variant: "destructive", 
-            title: "Queue Failed", 
-            description: `Could not add scrape job to the queue. ${errorMessage}`
-        });
-        setYoutubeStatus('error');
-    }
+    await fetchYouTubeStats(youtubeUrl);
   };
   
+  useEffect(() => {
+    if (youtubeData) {
+      toast({ title: "YouTube Connected!", description: `Successfully fetched stats for ${youtubeData.title}.` });
+      const existingSocials = getValues('socials') || [];
+      const newSocial = {
+        platform: 'YouTube',
+        handle: youtubeData.customUrl || youtubeData.channelId,
+        link: youtubeUrl,
+        stats: {
+          followers: youtubeData.subscribers,
+          views: youtubeData.totalViews,
+          videoCount: youtubeData.videoCount,
+        },
+        avatar: '', // YouTube API v3 doesn't provide avatar in channel details easily
+        name: youtubeData.title,
+      };
+      
+      const existingIndex = existingSocials.findIndex((s: any) => s.platform === 'YouTube');
+      if (existingIndex > -1) {
+          existingSocials[existingIndex] = newSocial;
+      } else {
+          existingSocials.push(newSocial);
+      }
+      setValue('socials', existingSocials, { shouldDirty: true, shouldTouch: true });
+    }
+    if(youtubeError) {
+      toast({ variant: 'destructive', title: 'YouTube Connection Failed', description: youtubeError });
+    }
+  }, [youtubeData, youtubeError, toast, getValues, setValue, youtubeUrl]);
+
+
   const formatFollowers = (count: number | undefined) => {
     if (count === undefined) return 'N/A';
     if (count > 1000000) return `${(count/1000000).toFixed(1)}M`;
@@ -160,6 +171,7 @@ export default function StepSocials() {
   }
 
   const connectedTikTokProfile = socialsFormValue?.find((s: any) => s.platform === 'TikTok');
+  const connectedYouTubeProfile = socialsFormValue?.find((s: any) => s.platform === 'YouTube');
 
   return (
     <div className="container py-8">
@@ -175,10 +187,10 @@ export default function StepSocials() {
                 placeholder="https://www.youtube.com/@yourchannel" 
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued'}
+                disabled={isYoutubeLoading}
             />
-            <Button onClick={handleYouTubeConnect} disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || !youtubeUrl}>
-              {(youtubeStatus === 'loading' || youtubeStatus === 'queued') ? <Loader2 className="animate-spin" /> : 'Connect'}
+            <Button onClick={handleYouTubeConnect} disabled={isYoutubeLoading || !youtubeUrl}>
+              {isYoutubeLoading ? <Loader2 className="animate-spin" /> : 'Connect'}
             </Button>
           </div>
 
@@ -233,21 +245,16 @@ export default function StepSocials() {
                 </Card>
             )}
             
-            {youtubeStatus === 'queued' && (
-                <Card className="bg-muted/50">
-                    <CardContent className="p-4 flex items-center justify-center gap-4">
-                    <Loader2 className="animate-spin h-6 w-6 text-primary" />
-                    <p className="text-primary font-semibold">YouTube channel queued for processing...</p>
-                    </CardContent>
-                </Card>
-            )}
-
-            {youtubeStatus === 'success' && (
+            {connectedYouTubeProfile && (
                 <Card className="bg-muted/50">
                     <CardContent className="p-4 flex items-center gap-4">
                     <div className='flex-1 space-y-1'>
-                        <h3 className="text-lg font-bold">YouTube Channel</h3>
-                        <p className='text-sm text-muted-foreground'>Successfully connected. Data will be shown in the next step.</p>
+                        <h3 className="text-lg font-bold">{connectedYouTubeProfile.name}</h3>
+                        <p className='text-sm text-muted-foreground'>@{connectedYouTubeProfile.handle}</p>
+                        <div className='flex items-center gap-2 text-sm'>
+                            <Users className='h-4 w-4' />
+                            <span className='font-semibold'>{formatFollowers(connectedYouTubeProfile.stats?.followers)}</span> subscribers
+                        </div>
                     </div>
                     <div className="flex items-center gap-2 text-green-600 font-semibold">
                         <Check className="h-6 w-6" />
@@ -267,4 +274,3 @@ export default function StepSocials() {
     </div>
   );
 }
-
