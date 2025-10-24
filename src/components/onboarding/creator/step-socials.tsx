@@ -17,12 +17,6 @@ type ConnectedProfile = {
   platform: 'TikTok' | 'YouTube';
   handle: string;
   link: string;
-  name?: string;
-  avatar?: string;
-  stats?: {
-    followers?: number;
-    subscriberCount?: number;
-  };
 };
 
 export default function StepSocials() {
@@ -31,138 +25,102 @@ export default function StepSocials() {
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
-  
+
   const [tiktokUrl, setTiktokUrl] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
-
+  
   const [tiktokStatus, setTiktokStatus] = useState<SocialConnectionStatus>('idle');
   const [youtubeStatus, setYoutubeStatus] = useState<SocialConnectionStatus>('idle');
+  
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
 
-  const [connectedTikTok, setConnectedTikTok] = useState<ConnectedProfile | null>(() => {
-    const socials = getValues('socials') || [];
-    return socials.find((s: any) => s.platform === 'TikTok') || null;
-  });
-  const [connectedYouTube, setConnectedYouTube] = useState<ConnectedProfile | null>(() => {
-    const socials = getValues('socials') || [];
-    return socials.find((s: any) => s.platform === 'YouTube') || null;
-  });
+  const [connectedSocials, setConnectedSocials] = useState<ConnectedProfile[]>(getValues('socials') || []);
 
   useEffect(() => {
-    if (connectedTikTok) setTiktokStatus('queued');
-    if (connectedYouTube) setYoutubeStatus('queued');
-  }, [connectedTikTok, connectedYouTube]);
-
-  const updateSocialsInForm = (newProfile: ConnectedProfile) => {
-    const existingSocials: ConnectedProfile[] = getValues('socials') || [];
-    const existingIndex = existingSocials.findIndex((s: any) => s.platform === newProfile.platform);
-
-    let updatedSocials;
-    if (existingIndex > -1) {
-       updatedSocials = [...existingSocials];
-       updatedSocials[existingIndex] = { ...updatedSocials[existingIndex], ...newProfile };
-    } else {
-      updatedSocials = [...existingSocials, newProfile];
+    // Sync form state with local state on initial load
+    const initialSocials = getValues('socials') || [];
+    setConnectedSocials(initialSocials);
+    if (initialSocials.find((s: ConnectedProfile) => s.platform === 'TikTok')) {
+      setTiktokStatus('queued');
     }
-    setValue('socials', updatedSocials, { shouldDirty: true, shouldTouch: true });
-  };
-  
+    if (initialSocials.find((s: ConnectedProfile) => s.platform === 'YouTube')) {
+      setYoutubeStatus('queued');
+    }
+  }, [getValues]);
+
+
   const getAuthenticatedUser = async (): Promise<User> => {
     if (user) {
       return user;
     }
-    if (auth) {
+    setIsAuthenticating(true);
+    try {
       const userCredential = await signInAnonymously(auth);
       if (userCredential.user) {
         return userCredential.user;
       }
+      throw new Error("Anonymous sign-in failed to return a user.");
+    } finally {
+      setIsAuthenticating(false);
     }
-    throw new Error("Authentication failed.");
-  }
+  };
 
-  const handleTikTokConnect = async () => {
-    if (!tiktokUrl) {
+
+  const handleConnect = async (platform: 'TikTok' | 'YouTube') => {
+    const url = platform === 'TikTok' ? tiktokUrl : youtubeUrl;
+    const setStatus = platform === 'TikTok' ? setTiktokStatus : setYoutubeStatus;
+    const platformType = platform === 'TikTok' ? 'tiktok-profile' : 'youtube-channel';
+    const invalidUrlMessage = platform === 'TikTok' 
+        ? 'Please enter a valid TikTok profile URL (e.g., https://www.tiktok.com/@yourhandle).'
+        : 'Please enter a valid YouTube channel URL (e.g., https://www.youtube.com/@yourhandle).';
+
+    if (!url) {
       toast({ variant: 'destructive', title: 'Please enter a URL' });
       return;
     }
-    if (!tiktokUrl.includes('tiktok.com/@')) {
-        toast({ variant: 'destructive', title: 'Invalid URL', description: 'Please enter a valid TikTok profile URL (e.g., https://www.tiktok.com/@yourhandle).' });
+
+    const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(url);
+    const extractedHandle = handleMatch ? handleMatch[1] : null;
+
+    if (!extractedHandle) {
+        toast({ variant: 'destructive', title: 'Invalid URL', description: invalidUrlMessage });
         return;
     }
     
-    setTiktokStatus('loading');
+    setStatus('loading');
     
     try {
       const authedUser = await getAuthenticatedUser();
-      const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(tiktokUrl);
-      const extractedHandle = handleMatch ? handleMatch[1] : null;
-
-      if (!extractedHandle) {
-        throw new Error('Could not extract a handle from the URL.');
-      }
 
       const jobsCollection = collection(firestore, 'scrapeJobs');
       await addDoc(jobsCollection, {
-        url: tiktokUrl,
+        url: url,
         handle: extractedHandle,
-        type: 'tiktok-profile',
+        type: platformType,
         status: 'queued',
         requestedBy: authedUser.uid,
         createdAt: serverTimestamp(),
       });
 
-      setTiktokStatus('queued');
-      const profile: ConnectedProfile = { platform: 'TikTok', handle: extractedHandle, link: tiktokUrl };
-      setConnectedTikTok(profile);
-      updateSocialsInForm(profile);
-      toast({ title: "Scrape Queued", description: "Your TikTok profile is being scraped. This may take a moment." });
+      setStatus('queued');
+      const newProfile: ConnectedProfile = { platform, handle: extractedHandle, link: url };
+      
+      const existingSocials: ConnectedProfile[] = getValues('socials') || [];
+      const updatedSocials = [...existingSocials.filter(s => s.platform !== platform), newProfile];
+      
+      setValue('socials', updatedSocials, { shouldDirty: true, shouldTouch: true });
+      setConnectedSocials(updatedSocials);
+
+      toast({ title: "Scrape Queued", description: `Your ${platform} profile is being scraped. This may take a moment.` });
     } catch (error) {
-      console.error(`Failed to queue TikTok scrape job:`, error);
-      setTiktokStatus('error');
+      console.error(`Failed to queue ${platform} scrape job:`, error);
+      setStatus('error');
       toast({ variant: 'destructive', title: 'Connection Failed', description: error instanceof Error ? error.message : 'Could not queue profile for scraping.' });
     }
   };
 
-  const handleYouTubeConnect = async () => {
-    if (!youtubeUrl) {
-      toast({ variant: 'destructive', title: 'Please enter a URL' });
-      return;
-    }
-    
-    setYoutubeStatus('loading');
-
-    try {
-      const authedUser = await getAuthenticatedUser();
-      const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(youtubeUrl);
-      const extractedHandle = handleMatch ? handleMatch[1] : null;
-
-      if (!extractedHandle) {
-        throw new Error("Could not extract a handle from the URL.");
-      }
-
-      const jobsCollection = collection(firestore, 'scrapeJobs');
-      await addDoc(jobsCollection, {
-        url: youtubeUrl,
-        handle: extractedHandle,
-        type: 'youtube-channel',
-        status: 'queued',
-        requestedBy: authedUser.uid,
-        createdAt: serverTimestamp(),
-      });
-
-      setYoutubeStatus('queued');
-      const profile: ConnectedProfile = { platform: 'YouTube', handle: extractedHandle, link: youtubeUrl };
-      setConnectedYouTube(profile);
-      updateSocialsInForm(profile);
-      toast({ title: "Scrape Queued", description: "Your YouTube channel is being scraped. This may take a moment." });
-    } catch (error) {
-      console.error(`Failed to queue YouTube scrape job:`, error);
-      setYoutubeStatus('error');
-      toast({ variant: 'destructive', title: 'Connection Failed', description: error instanceof Error ? error.message : 'Could not queue channel for scraping.' });
-    }
-  };
-
-  const renderStatusCard = (profile: ConnectedProfile, status: SocialConnectionStatus) => (
-     <Card className="bg-muted/50">
+  const renderStatusCard = (profile: ConnectedProfile) => (
+     <Card key={profile.platform} className="bg-muted/50">
         <CardContent className="p-4 flex items-center gap-4">
         <div className='flex-1 space-y-1'>
             <h3 className="text-lg font-bold">{profile.platform}</h3>
@@ -175,6 +133,12 @@ export default function StepSocials() {
         </CardContent>
     </Card>
   )
+
+  const isYouTubeConnected = connectedSocials.some(s => s.platform === 'YouTube');
+  const isTikTokConnected = connectedSocials.some(s => s.platform === 'TikTok');
+
+  const isYoutubeProcessing = youtubeStatus === 'loading' || youtubeStatus === 'queued';
+  const isTiktokProcessing = tiktokStatus === 'loading' || tiktokStatus === 'queued';
 
   return (
     <div className="container py-8">
@@ -190,11 +154,11 @@ export default function StepSocials() {
                 placeholder="https://www.youtube.com/@yourchannel" 
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || youtubeStatus === 'success'}
+                disabled={isYoutubeProcessing || isAuthenticating}
             />
-            <Button onClick={handleYouTubeConnect} disabled={youtubeStatus === 'loading' || youtubeStatus === 'queued' || youtubeStatus === 'success' || !youtubeUrl}>
-              {(youtubeStatus === 'loading') && <Loader2 className="animate-spin" />}
-              {youtubeStatus !== 'loading' && 'Connect'}
+            <Button onClick={() => handleConnect('YouTube')} disabled={isYoutubeProcessing || isAuthenticating || !youtubeUrl}>
+              {(isYoutubeProcessing || isAuthenticating) && <Loader2 className="animate-spin" />}
+              {!(isYoutubeProcessing || isAuthenticating) && 'Connect'}
             </Button>
           </div>
 
@@ -204,17 +168,16 @@ export default function StepSocials() {
                 placeholder="https://www.tiktok.com/@yourprofile" 
                 value={tiktokUrl}
                 onChange={(e) => setTiktokUrl(e.target.value)}
-                disabled={tiktokStatus === 'loading' || tiktokStatus === 'queued' || tiktokStatus === 'success'}
+                disabled={isTiktokProcessing || isAuthenticating}
             />
-            <Button onClick={handleTikTokConnect} disabled={tiktokStatus === 'loading' || tiktokStatus === 'queued' || tiktokStatus === 'success' || !tiktokUrl}>
-              {(tiktokStatus === 'loading') && <Loader2 className="animate-spin" />}
-              {tiktokStatus !== 'loading' && 'Connect'}
+            <Button onClick={() => handleConnect('TikTok')} disabled={isTiktokProcessing || isAuthenticating || !tiktokUrl}>
+              {(isTiktokProcessing || isAuthenticating) && <Loader2 className="animate-spin" />}
+              {!(isTiktokProcessing || isAuthenticating) && 'Connect'}
             </Button>
           </div>
 
           <div className='space-y-4 pt-4'>
-            {connectedYouTube && youtubeStatus === 'queued' && renderStatusCard(connectedYouTube, youtubeStatus)}
-            {connectedTikTok && tiktokStatus === 'queued' && renderStatusCard(connectedTikTok, tiktokStatus)}
+            {connectedSocials.map(profile => renderStatusCard(profile))}
           </div>
 
           <div className="text-center text-sm text-muted-foreground">
