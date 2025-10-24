@@ -31,9 +31,6 @@ const formatRateLabel = (value?: number[]) => {
 
 export default function StepCommercials() {
   const { control, watch } = useFormContext();
-  const ratePost = watch('rateBands.post');
-  const rateShort = watch('rateBands.short');
-  const rateWhitelist = watch('rateBands.whitelist');
 
   return (
     <div className="container py-8">
@@ -60,12 +57,13 @@ export default function StepCommercials() {
             <Controller
               name="rateBands.post"
               control={control}
+              defaultValue={[200, 500]}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Starting range (per post): <span className="font-bold text-primary">{formatRateLabel(field.value)}</span></FormLabel>
                   <FormControl>
                     <Slider
-                      defaultValue={[200, 500]}
+                      value={field.value}
                       max={5000}
                       step={50}
                       onValueChange={field.onChange}
@@ -77,12 +75,13 @@ export default function StepCommercials() {
             <Controller
               name="rateBands.short"
               control={control}
+              defaultValue={[150, 300]}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Starting range (per short/story): <span className="font-bold text-primary">{formatRateLabel(field.value)}</span></FormLabel>
                   <FormControl>
                     <Slider
-                      defaultValue={[150, 300]}
+                      value={field.value}
                       max={3000}
                       step={50}
                       onValueChange={field.onChange}
@@ -94,12 +93,13 @@ export default function StepCommercials() {
             <Controller
               name="rateBands.whitelist"
               control={control}
+              defaultValue={[300, 800]}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Starting range (whitelisting/30d): <span className="font-bold text-primary">{formatRateLabel(field.value)}</span></FormLabel>
                   <FormControl>
                     <Slider
-                      defaultValue={[300, 800]}
+                      value={field.value}
                       max={10000}
                       step={100}
                       onValueChange={field.onChange}

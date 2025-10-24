@@ -8,7 +8,7 @@ import { ChipToggleGroup } from '@/components/ui/chip-toggle-group';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const personas = [
   { name: 'Students' },
@@ -53,18 +53,22 @@ const tones = [
 export default function StepAudience() {
   const { control, watch, setValue, getValues } = useFormContext();
   const ageRange = watch('ageRange');
+  const formPersonas = watch('personas');
 
   const [selectedPersonas, setSelectedPersonas] = useState<string[]>(getValues('personas') || []);
 
+  useEffect(() => {
+    setSelectedPersonas(formPersonas || []);
+  }, [formPersonas]);
+
   const handlePersonaSelect = (personaName: string) => {
-    const currentSelected = getValues('personas') || [];
+    const currentSelected = [...selectedPersonas];
     const isSelected = currentSelected.includes(personaName);
     const newSelected = isSelected
       ? currentSelected.filter((p: string) => p !== personaName)
       : [...currentSelected, personaName];
     
-    setValue('personas', newSelected);
-    setSelectedPersonas(newSelected);
+    setValue('personas', newSelected, { shouldDirty: true, shouldTouch: true });
   };
 
   return (

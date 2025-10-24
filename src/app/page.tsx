@@ -43,7 +43,7 @@ const menuItems = [
   },
   {
     label: 'Sign Up',
-    href: '/onboarding/brand',
+    href: '/signup',
     ariaLabel: 'Sign Up',
     rotation: -8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }

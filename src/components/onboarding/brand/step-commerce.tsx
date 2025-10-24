@@ -6,7 +6,7 @@ import { FormField, FormItem, FormLabel, FormControl, FormDescription } from '@/
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 const platforms = [
@@ -21,18 +21,23 @@ const platforms = [
 ];
 
 export default function StepCommerce() {
-  const { control, setValue, getValues } = useFormContext();
+  const { control, setValue, getValues, watch } = useFormContext();
+  const formPlatforms = watch('shopPlatform');
   const [connectedPlatforms, setConnectedPlatforms] = useState<string[]>(getValues('shopPlatform') || []);
 
+  useEffect(() => {
+    setConnectedPlatforms(formPlatforms || []);
+  }, [formPlatforms]);
+
+
   const handlePlatformConnect = (platformName: string) => {
-    const currentConnected = getValues('shopPlatform') || [];
+    const currentConnected = [...connectedPlatforms];
     const isConnected = currentConnected.includes(platformName);
     const newConnected = isConnected
       ? currentConnected.filter((p: string) => p !== platformName)
       : [...currentConnected, platformName];
     
-    setValue('shopPlatform', newConnected);
-    setConnectedPlatforms(newConnected);
+    setValue('shopPlatform', newConnected, { shouldDirty: true, shouldTouch: true });
   };
 
 
