@@ -3,20 +3,20 @@
  * @fileOverview A server-side flow to fetch social media statistics from the Social Blade API.
  *
  * - getSocialStats - A function that fetches statistics for a given social media profile.
- * - GetSocialStatsInput - The input type for the getSocialStats function.
- * - GetSocialStatsOutput - The return type for the getSocialStats function.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
-export const GetSocialStatsInputSchema = z.object({
+// Input and Output schemas are now defined in the client component.
+// This file only defines and exports the server action.
+
+const GetSocialStatsInputSchema = z.object({
   platform: z.enum(['youtube', 'tiktok']),
   handle: z.string().describe('The handle or username of the user on the platform.'),
 });
-export type GetSocialStatsInput = z.infer<typeof GetSocialStatsInputSchema>;
 
-export const GetSocialStatsOutputSchema = z.object({
+const GetSocialStatsOutputSchema = z.object({
   displayName: z.string().optional(),
   avatar: z.string().optional(),
   followers: z.number().optional(),
@@ -27,9 +27,8 @@ export const GetSocialStatsOutputSchema = z.object({
   success: z.boolean(),
   message: z.string().optional(),
 });
-export type GetSocialStatsOutput = z.infer<typeof GetSocialStatsOutputSchema>;
 
-export async function getSocialStats(input: GetSocialStatsInput): Promise<GetSocialStatsOutput> {
+export async function getSocialStats(input: z.infer<typeof GetSocialStatsInputSchema>): Promise<z.infer<typeof GetSocialStatsOutputSchema>> {
   return getSocialStatsFlow(input);
 }
 

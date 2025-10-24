@@ -3,13 +3,26 @@
 import { useFormContext } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Youtube, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
+import { Youtube, CheckCircle2, Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
-import { getSocialStats, GetSocialStatsOutput } from '@/ai/flows/get-social-stats';
+import { getSocialStats } from '@/ai/flows/get-social-stats';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { z } from 'zod';
 
+const GetSocialStatsOutputSchema = z.object({
+  displayName: z.string().optional(),
+  avatar: z.string().optional(),
+  followers: z.number().optional(),
+  uploads: z.number().optional(),
+  following: z.number().optional(),
+  likes: z.number().optional(),
+  views: z.number().optional(),
+  success: z.boolean(),
+  message: z.string().optional(),
+});
+type GetSocialStatsOutput = z.infer<typeof GetSocialStatsOutputSchema>;
 
 type SocialPlatform = 'tiktok' | 'youtube';
 
@@ -113,10 +126,10 @@ export default function StepSocials() {
               placeholder="youtube.com/@yourhandle or just @yourhandle" 
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              disabled={isConnected('youtube') || loading === 'youtube'}
+              disabled={loading === 'youtube'}
             />
-            <Button onClick={() => handleConnect('youtube')} disabled={!youtubeUrl || isConnected('youtube') || loading === 'youtube'}>
-              {loading === 'youtube' ? <Loader2 className="animate-spin" /> : isConnected('youtube') ? 'Connected' : 'Connect'}
+            <Button onClick={() => handleConnect('youtube')} disabled={!youtubeUrl || loading === 'youtube'}>
+              {loading === 'youtube' ? <Loader2 className="animate-spin" /> : isConnected('youtube') ? 'Reconnect' : 'Connect'}
             </Button>
           </div>
 
@@ -126,10 +139,10 @@ export default function StepSocials() {
               placeholder="tiktok.com/@yourprofile or just @yourprofile"
               value={tiktokUrl}
               onChange={(e) => setTiktokUrl(e.target.value)}
-              disabled={isConnected('tiktok') || loading === 'tiktok'}
+              disabled={loading === 'tiktok'}
             />
-            <Button onClick={() => handleConnect('tiktok')} disabled={!tiktokUrl || isConnected('tiktok') || loading === 'tiktok'}>
-               {loading === 'tiktok' ? <Loader2 className="animate-spin" /> : isConnected('tiktok') ? 'Connected' : 'Connect'}
+            <Button onClick={() => handleConnect('tiktok')} disabled={!tiktokUrl || loading === 'tiktok'}>
+               {loading === 'tiktok' ? <Loader2 className="animate-spin" /> : isConnected('tiktok') ? 'Reconnect' : 'Connect'}
             </Button>
           </div>
 
