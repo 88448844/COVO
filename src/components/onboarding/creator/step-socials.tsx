@@ -10,7 +10,7 @@ import { scrapeYouTubeChannelWithAI } from '@/ai/flows/scrape-youtube-channel-wi
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 
 type SocialConnectionStatus = 'idle' | 'loading' | 'queued' | 'error' | 'success';
 
@@ -48,26 +48,28 @@ export default function StepSocials() {
     if (tiktok) {
       setConnectedTikTok(tiktok);
       setTiktokUrl(tiktok.link);
-      setTiktokStatus('success');
+      setTiktokStatus('queued'); // Assume queued if it exists from a previous session
     }
     if (youtube) {
       setConnectedYouTube(youtube);
       setYoutubeUrl(youtube.link);
-      setYoutubeStatus('success');
+      setYoutubeStatus('queued'); // Assume queued
     }
   }, [getValues]);
 
 
   const updateSocialsInForm = (newProfile: ConnectedProfile) => {
-    const existingSocials = getValues('socials') || [];
+    const existingSocials: ConnectedProfile[] = getValues('socials') || [];
     const existingIndex = existingSocials.findIndex((s: any) => s.platform === newProfile.platform);
 
+    let updatedSocials;
     if (existingIndex > -1) {
-      existingSocials[existingIndex] = { ...existingSocials[existingIndex], ...newProfile };
+       updatedSocials = [...existingSocials];
+       updatedSocials[existingIndex] = { ...updatedSocials[existingIndex], ...newProfile };
     } else {
-      existingSocials.push(newProfile);
+      updatedSocials = [...existingSocials, newProfile];
     }
-    setValue('socials', existingSocials, { shouldDirty: true, shouldTouch: true });
+    setValue('socials', updatedSocials, { shouldDirty: true, shouldTouch: true });
   };
 
   const handleTikTokConnect = async () => {
@@ -104,6 +106,7 @@ export default function StepSocials() {
     } catch (error) {
       console.error(`Failed to queue TikTok scrape job:`, error);
       setTiktokStatus('error');
+      toast({ variant: 'destructive', title: 'Connection Failed', description: 'Could not queue profile for scraping.' });
     }
   };
 
@@ -137,15 +140,24 @@ export default function StepSocials() {
     } catch (error) {
       console.error(`Failed to queue YouTube scrape job:`, error);
       setYoutubeStatus('error');
+      toast({ variant: 'destructive', title: 'Connection Failed', description: 'Could not queue channel for scraping.' });
     }
   };
 
-  const formatFollowers = (count: number | undefined) => {
-    if (count === undefined) return 'N/A';
-    if (count > 1000000) return `${(count/1000000).toFixed(1)}M`;
-    if (count > 1000) return `${(count/1000).toFixed(0)}K`;
-    return count;
-  }
+  const renderStatusCard = (profile: ConnectedProfile, status: SocialConnectionStatus) => (
+     <Card className="bg-muted/50">
+        <CardContent className="p-4 flex items-center gap-4">
+        <div className='flex-1 space-y-1'>
+            <h3 className="text-lg font-bold">{profile.platform}</h3>
+            <p className='text-sm text-muted-foreground'>@{profile.handle}</p>
+        </div>
+        <div className="flex items-center gap-2 text-amber-600 font-semibold">
+            <Loader2 className="animate-spin h-5 w-5" />
+            Queued for processing...
+        </div>
+        </CardContent>
+    </Card>
+  )
 
   return (
     <div className="container py-8">
@@ -184,52 +196,8 @@ export default function StepSocials() {
           </div>
 
           <div className='space-y-4 pt-4'>
-            {youtubeStatus === 'queued' && (
-                <Card className="bg-muted/50">
-                    <CardContent className="p-4 flex items-center justify-center gap-4">
-                    <Loader2 className="animate-spin h-6 w-6 text-primary" />
-                    <p className="text-primary font-semibold">Scraping YouTube channel... this can take up to a minute.</p>
-                    </CardContent>
-                </Card>
-            )}
-             {tiktokStatus === 'queued' && (
-                <Card className="bg-muted/50">
-                    <CardContent className="p-4 flex items-center justify-center gap-4">
-                    <Loader2 className="animate-spin h-6 w-6 text-primary" />
-                    <p className="text-primary font-semibold">Scraping TikTok profile... this can take up to a minute.</p>
-                    </CardContent>
-                </Card>
-            )}
-
-            {connectedTikTok && tiktokStatus === 'queued' && (
-                <Card className="bg-muted/50">
-                    <CardContent className="p-4 flex items-center gap-4">
-                    <div className='flex-1 space-y-1'>
-                        <h3 className="text-lg font-bold">TikTok</h3>
-                        <p className='text-sm text-muted-foreground'>@{connectedTikTok.handle}</p>
-                    </div>
-                    <div className="flex items-center gap-2 text-amber-600 font-semibold">
-                        <Loader2 className="animate-spin h-6 w-6" />
-                        Queued
-                    </div>
-                    </CardContent>
-                </Card>
-            )}
-
-            {connectedYouTube && youtubeStatus === 'queued' && (
-                <Card className="bg-muted/50">
-                    <CardContent className="p-4 flex items-center gap-4">
-                    <div className='flex-1 space-y-1'>
-                        <h3 className="text-lg font-bold">YouTube</h3>
-                        <p className='text-sm text-muted-foreground'>@{connectedYouTube.handle}</p>
-                    </div>
-                     <div className="flex items-center gap-2 text-amber-600 font-semibold">
-                        <Loader2 className="animate-spin h-6 w-6" />
-                        Queued
-                    </div>
-                    </CardContent>
-                </Card>
-            )}
+            {connectedYouTube && youtubeStatus === 'queued' && renderStatusCard(connectedYouTube, youtubeStatus)}
+            {connectedTikTok && tiktokStatus === 'queued' && renderStatusCard(connectedTikTok, tiktokStatus)}
           </div>
 
           <div className="text-center text-sm text-muted-foreground">
