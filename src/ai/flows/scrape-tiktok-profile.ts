@@ -15,6 +15,7 @@ import { getServerSdks } from '@/firebase';
 const ScrapeTikTokProfileInputSchema = z.object({
   profileUrl: z.string().url().describe('The URL of the TikTok profile to scrape.'),
   requestedBy: z.string().describe('The UID of the user requesting the scrape.'),
+  handle: z.string().describe('The TikTok handle of the user.'),
 });
 export type ScrapeTikTokProfileInput = z.infer<typeof ScrapeTikTokProfileInputSchema>;
 
@@ -38,17 +39,10 @@ const addScrapeJobToQueue = ai.defineTool(
     const { firestore } = getServerSdks();
     
     try {
-      const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(input.profileUrl);
-      const handle = handleMatch ? handleMatch[1] : null;
-
-      if (!handle) {
-        throw new Error('Could not extract handle from TikTok URL.');
-      }
-      
       const jobsCollection = collection(firestore, 'scrapeJobs');
       const docRef = await addDoc(jobsCollection, {
         url: input.profileUrl,
-        handle: handle,
+        handle: input.handle,
         type: 'tiktok-profile',
         status: 'queued',
         requestedBy: input.requestedBy,
