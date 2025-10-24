@@ -3,16 +3,13 @@
 import { useFormContext } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, Link as LinkIcon, Loader2, Youtube } from 'lucide-react';
+import { Link as LinkIcon, Loader2, Youtube } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { scrapeTikTokProfile } from '@/ai/flows/scrape-tiktok-profile';
-import { scrapeYouTubeChannelWithAI } from '@/ai/flows/scrape-youtube-channel-with-ai';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
-import Image from 'next/image';
-import { useAuth, useUser } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
-import { signInAnonymously } from 'firebase/auth';
+import { useAuth, useUser, useFirestore } from '@/firebase';
+import { signInAnonymously, User } from 'firebase/auth';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 type SocialConnectionStatus = 'idle' | 'loading' | 'queued' | 'error' | 'success';
 
@@ -32,6 +29,7 @@ export default function StepSocials() {
   const { setValue, getValues } = useFormContext();
   const { user } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   
   const [tiktokUrl, setTiktokUrl] = useState('');
@@ -40,7 +38,6 @@ export default function StepSocials() {
   const [tiktokStatus, setTiktokStatus] = useState<SocialConnectionStatus>('idle');
   const [youtubeStatus, setYoutubeStatus] = useState<SocialConnectionStatus>('idle');
 
-  // Use local state that is updated from the form state on mount
   const [connectedTikTok, setConnectedTikTok] = useState<ConnectedProfile | null>(() => {
     const socials = getValues('socials') || [];
     return socials.find((s: any) => s.platform === 'TikTok') || null;
@@ -54,7 +51,6 @@ export default function StepSocials() {
     if (connectedTikTok) setTiktokStatus('queued');
     if (connectedYouTube) setYoutubeStatus('queued');
   }, [connectedTikTok, connectedYouTube]);
-
 
   const updateSocialsInForm = (newProfile: ConnectedProfile) => {
     const existingSocials: ConnectedProfile[] = getValues('socials') || [];
@@ -70,15 +66,17 @@ export default function StepSocials() {
     setValue('socials', updatedSocials, { shouldDirty: true, shouldTouch: true });
   };
   
-  const getAuthenticatedUser = async () => {
+  const getAuthenticatedUser = async (): Promise<User> => {
     if (user) {
       return user;
     }
     if (auth) {
       const userCredential = await signInAnonymously(auth);
-      return userCredential.user;
+      if (userCredential.user) {
+        return userCredential.user;
+      }
     }
-    return null;
+    throw new Error("Authentication failed.");
   }
 
   const handleTikTokConnect = async () => {
@@ -93,24 +91,25 @@ export default function StepSocials() {
     
     setTiktokStatus('loading');
     
-    const authedUser = await getAuthenticatedUser();
-    if (!authedUser) {
-        toast({ variant: 'destructive', title: 'Authentication Failed', description: 'Could not sign in to queue your request.' });
-        setTiktokStatus('error');
-        return;
-    }
-
-    const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(tiktokUrl);
-    const extractedHandle = handleMatch ? handleMatch[1] : null;
-
-    if (!extractedHandle) {
-        toast({ variant: 'destructive', title: 'Invalid URL', description: 'Could not extract a handle from the URL.' });
-        setTiktokStatus('error');
-        return;
-    }
-
     try {
-      await scrapeTikTokProfile({ profileUrl: tiktokUrl, requestedBy: authedUser.uid, handle: extractedHandle });
+      const authedUser = await getAuthenticatedUser();
+      const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(tiktokUrl);
+      const extractedHandle = handleMatch ? handleMatch[1] : null;
+
+      if (!extractedHandle) {
+        throw new Error('Could not extract a handle from the URL.');
+      }
+
+      const jobsCollection = collection(firestore, 'scrapeJobs');
+      await addDoc(jobsCollection, {
+        url: tiktokUrl,
+        handle: extractedHandle,
+        type: 'tiktok-profile',
+        status: 'queued',
+        requestedBy: authedUser.uid,
+        createdAt: serverTimestamp(),
+      });
+
       setTiktokStatus('queued');
       const profile: ConnectedProfile = { platform: 'TikTok', handle: extractedHandle, link: tiktokUrl };
       setConnectedTikTok(profile);
@@ -119,7 +118,7 @@ export default function StepSocials() {
     } catch (error) {
       console.error(`Failed to queue TikTok scrape job:`, error);
       setTiktokStatus('error');
-      toast({ variant: 'destructive', title: 'Connection Failed', description: 'Could not queue profile for scraping.' });
+      toast({ variant: 'destructive', title: 'Connection Failed', description: error instanceof Error ? error.message : 'Could not queue profile for scraping.' });
     }
   };
 
@@ -131,24 +130,25 @@ export default function StepSocials() {
     
     setYoutubeStatus('loading');
 
-    const authedUser = await getAuthenticatedUser();
-     if (!authedUser) {
-        toast({ variant: 'destructive', title: 'Authentication Failed', description: 'Could not sign in to queue your request.' });
-        setYoutubeStatus('error');
-        return;
-    }
-
-    const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(youtubeUrl);
-    const extractedHandle = handleMatch ? handleMatch[1] : null;
-
-    if (!extractedHandle) {
-        toast({ variant: 'destructive', title: 'Invalid URL', description: 'Could not extract a handle from the URL.' });
-        setYoutubeStatus('error');
-        return;
-    }
-
     try {
-      await scrapeYouTubeChannelWithAI({ channelUrl: youtubeUrl, requestedBy: authedUser.uid, handle: extractedHandle });
+      const authedUser = await getAuthenticatedUser();
+      const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(youtubeUrl);
+      const extractedHandle = handleMatch ? handleMatch[1] : null;
+
+      if (!extractedHandle) {
+        throw new Error("Could not extract a handle from the URL.");
+      }
+
+      const jobsCollection = collection(firestore, 'scrapeJobs');
+      await addDoc(jobsCollection, {
+        url: youtubeUrl,
+        handle: extractedHandle,
+        type: 'youtube-channel',
+        status: 'queued',
+        requestedBy: authedUser.uid,
+        createdAt: serverTimestamp(),
+      });
+
       setYoutubeStatus('queued');
       const profile: ConnectedProfile = { platform: 'YouTube', handle: extractedHandle, link: youtubeUrl };
       setConnectedYouTube(profile);
@@ -157,7 +157,7 @@ export default function StepSocials() {
     } catch (error) {
       console.error(`Failed to queue YouTube scrape job:`, error);
       setYoutubeStatus('error');
-      toast({ variant: 'destructive', title: 'Connection Failed', description: 'Could not queue channel for scraping.' });
+      toast({ variant: 'destructive', title: 'Connection Failed', description: error instanceof Error ? error.message : 'Could not queue channel for scraping.' });
     }
   };
 
