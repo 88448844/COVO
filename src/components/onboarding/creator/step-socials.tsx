@@ -10,7 +10,9 @@ import { scrapeYouTubeChannelWithAI } from '@/ai/flows/scrape-youtube-channel-wi
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
-import { useUser } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
+import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { signInAnonymously } from 'firebase/auth';
 
 type SocialConnectionStatus = 'idle' | 'loading' | 'queued' | 'error' | 'success';
 
@@ -29,6 +31,7 @@ type ConnectedProfile = {
 export default function StepSocials() {
   const { setValue, getValues } = useFormContext();
   const { user } = useUser();
+  const auth = useAuth();
   const { toast } = useToast();
   
   const [tiktokUrl, setTiktokUrl] = useState('');
@@ -37,25 +40,20 @@ export default function StepSocials() {
   const [tiktokStatus, setTiktokStatus] = useState<SocialConnectionStatus>('idle');
   const [youtubeStatus, setYoutubeStatus] = useState<SocialConnectionStatus>('idle');
 
-  const [connectedTikTok, setConnectedTikTok] = useState<ConnectedProfile | null>(null);
-  const [connectedYouTube, setConnectedYouTube] = useState<ConnectedProfile | null>(null);
+  // Use local state that is updated from the form state on mount
+  const [connectedTikTok, setConnectedTikTok] = useState<ConnectedProfile | null>(() => {
+    const socials = getValues('socials') || [];
+    return socials.find((s: any) => s.platform === 'TikTok') || null;
+  });
+  const [connectedYouTube, setConnectedYouTube] = useState<ConnectedProfile | null>(() => {
+    const socials = getValues('socials') || [];
+    return socials.find((s: any) => s.platform === 'YouTube') || null;
+  });
 
-  // Sync with form state on initial render
   useEffect(() => {
-    const existingSocials = getValues('socials') || [];
-    const tiktok = existingSocials.find((s: any) => s.platform === 'TikTok');
-    const youtube = existingSocials.find((s: any) => s.platform === 'YouTube');
-    if (tiktok) {
-      setConnectedTikTok(tiktok);
-      setTiktokUrl(tiktok.link);
-      setTiktokStatus('queued'); // Assume queued if it exists from a previous session
-    }
-    if (youtube) {
-      setConnectedYouTube(youtube);
-      setYoutubeUrl(youtube.link);
-      setYoutubeStatus('queued'); // Assume queued
-    }
-  }, [getValues]);
+    if (connectedTikTok) setTiktokStatus('queued');
+    if (connectedYouTube) setYoutubeStatus('queued');
+  }, [connectedTikTok, connectedYouTube]);
 
 
   const updateSocialsInForm = (newProfile: ConnectedProfile) => {
@@ -71,6 +69,17 @@ export default function StepSocials() {
     }
     setValue('socials', updatedSocials, { shouldDirty: true, shouldTouch: true });
   };
+  
+  const getAuthenticatedUser = async () => {
+    if (user) {
+      return user;
+    }
+    if (auth) {
+      const userCredential = await signInAnonymously(auth);
+      return userCredential.user;
+    }
+    return null;
+  }
 
   const handleTikTokConnect = async () => {
     if (!tiktokUrl) {
@@ -81,12 +90,16 @@ export default function StepSocials() {
         toast({ variant: 'destructive', title: 'Invalid URL', description: 'Please enter a valid TikTok profile URL (e.g., https://www.tiktok.com/@yourhandle).' });
         return;
     }
-    if (!user) {
-        toast({ variant: 'destructive', title: 'Not Authenticated', description: 'This is a demo. In a real app, you would be signed in.' });
+    
+    setTiktokStatus('loading');
+    
+    const authedUser = await getAuthenticatedUser();
+    if (!authedUser) {
+        toast({ variant: 'destructive', title: 'Authentication Failed', description: 'Could not sign in to queue your request.' });
+        setTiktokStatus('error');
         return;
     }
 
-    setTiktokStatus('loading');
     const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(tiktokUrl);
     const extractedHandle = handleMatch ? handleMatch[1] : null;
 
@@ -97,7 +110,7 @@ export default function StepSocials() {
     }
 
     try {
-      await scrapeTikTokProfile({ profileUrl: tiktokUrl, requestedBy: user.uid, handle: extractedHandle });
+      await scrapeTikTokProfile({ profileUrl: tiktokUrl, requestedBy: authedUser.uid, handle: extractedHandle });
       setTiktokStatus('queued');
       const profile: ConnectedProfile = { platform: 'TikTok', handle: extractedHandle, link: tiktokUrl };
       setConnectedTikTok(profile);
@@ -115,12 +128,16 @@ export default function StepSocials() {
       toast({ variant: 'destructive', title: 'Please enter a URL' });
       return;
     }
-     if (!user) {
-        toast({ variant: 'destructive', title: 'Not Authenticated', description: 'This is a demo. In a real app, you would be signed in.' });
+    
+    setYoutubeStatus('loading');
+
+    const authedUser = await getAuthenticatedUser();
+     if (!authedUser) {
+        toast({ variant: 'destructive', title: 'Authentication Failed', description: 'Could not sign in to queue your request.' });
+        setYoutubeStatus('error');
         return;
     }
 
-    setYoutubeStatus('loading');
     const handleMatch = /@([a-zA-Z0-9_.-]+)/.exec(youtubeUrl);
     const extractedHandle = handleMatch ? handleMatch[1] : null;
 
@@ -131,7 +148,7 @@ export default function StepSocials() {
     }
 
     try {
-      await scrapeYouTubeChannelWithAI({ channelUrl: youtubeUrl, requestedBy: user.uid, handle: extractedHandle });
+      await scrapeYouTubeChannelWithAI({ channelUrl: youtubeUrl, requestedBy: authedUser.uid, handle: extractedHandle });
       setYoutubeStatus('queued');
       const profile: ConnectedProfile = { platform: 'YouTube', handle: extractedHandle, link: youtubeUrl };
       setConnectedYouTube(profile);
