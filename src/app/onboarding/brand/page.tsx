@@ -19,8 +19,7 @@ import StepCompliance from '@/components/onboarding/brand/step-compliance';
 import StepBudget from '@/components/onboarding/brand/step-budget';
 import StepAssets from '@/components/onboarding/brand/step-assets';
 import StepRouting from '@/components/onboarding/brand/step-routing';
-import { useAuth } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
@@ -90,6 +89,9 @@ const steps = [
 
 export default function BrandOnboardingPage() {
   const [currentStep, setCurrentStep] = React.useState(0);
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
   const methods = useForm<BrandOnboardingForm>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -121,14 +123,12 @@ export default function BrandOnboardingPage() {
     },
   });
 
-  const auth = useAuth();
-  const router = useRouter();
-
   React.useEffect(() => {
-    if (!auth.currentUser) {
-      initiateAnonymousSignIn(auth);
+    if (!isUserLoading && !user) {
+      // Redirect to signup if not logged in
+      router.replace('/signup?type=brand');
     }
-  }, [auth]);
+  }, [user, isUserLoading, router]);
 
 
   const nextStep = () => {
@@ -148,11 +148,19 @@ export default function BrandOnboardingPage() {
 
   const onSubmit = (data: BrandOnboardingForm) => {
     console.log('Form data submitted:', data);
-    // Here you would save the data to Firestore
-    router.push('/login');
+    // Here you would save the data to Firestore against the user.uid
+    router.push('/dashboard');
   };
 
   const ActiveStepComponent = steps[currentStep].component;
+  
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    )
+  }
 
   return (
     <FormProvider {...methods}>
@@ -193,7 +201,7 @@ export default function BrandOnboardingPage() {
               <p className="font-bold text-lg">{steps[currentStep].title}</p>
             </div>
             <Button onClick={nextStep}>
-              {currentStep === steps.length - 1 ? 'Finish & Sign Up' : 'Next'}
+              {currentStep === steps.length - 1 ? 'Finish & Go To Dashboard' : 'Next'}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>

@@ -20,8 +20,7 @@ import StepPerformance from '@/components/onboarding/creator/step-performance';
 import StepCommercials from '@/components/onboarding/creator/step-commercials';
 import StepOperations from '@/components/onboarding/creator/step-operations';
 import StepCompliance from '@/components/onboarding/creator/step-compliance';
-import { useAuth } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { useUser } from '@/firebase';
 
 const formSchema = z.object({
   // Step 1: Identity
@@ -86,7 +85,7 @@ const steps = [
 export default function CreatorOnboardingPage() {
   const [currentStep, setCurrentStep] = React.useState(0);
   const router = useRouter();
-  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   
   const methods = useForm<CreatorOnboardingForm>({
     resolver: zodResolver(formSchema),
@@ -105,14 +104,21 @@ export default function CreatorOnboardingPage() {
       hardNos: [],
       portfolio: [],
       autoDisclose: true,
+      rateBands: {
+        post: [200, 500],
+        short: [150, 300],
+        whitelist: [300, 800],
+      }
     },
   });
-
+  
   React.useEffect(() => {
-    if (!auth.currentUser) {
-      initiateAnonymousSignIn(auth);
+    if (!isUserLoading && !user) {
+      // Redirect to signup if not logged in
+      router.replace('/signup?type=creator');
     }
-  }, [auth]);
+  }, [user, isUserLoading, router]);
+
 
   const nextStep = () => {
     if (currentStep < steps.length - 1) {
@@ -131,10 +137,18 @@ export default function CreatorOnboardingPage() {
   const onSubmit = (data: CreatorOnboardingForm) => {
     console.log('Creator form data submitted:', data);
     // Here you would save data to Firestore
-    router.push('/login');
+    router.push('/dashboard');
   };
 
   const ActiveStepComponent = steps[currentStep].component;
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    )
+  }
 
   return (
     <FormProvider {...methods}>
@@ -175,7 +189,7 @@ export default function CreatorOnboardingPage() {
               <p className="font-bold text-lg">{steps[currentStep].title}</p>
             </div>
             <Button onClick={nextStep}>
-              {currentStep === steps.length - 1 ? 'Finish & Sign Up' : 'Next'}
+              {currentStep === steps.length - 1 ? 'Finish & Go To Dashboard' : 'Next'}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>

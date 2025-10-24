@@ -57,7 +57,6 @@ export default function StepCommercials() {
             <Controller
               name="rateBands.post"
               control={control}
-              defaultValue={[200, 500]}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Starting range (per post): <span className="font-bold text-primary">{formatRateLabel(field.value)}</span></FormLabel>
@@ -75,7 +74,6 @@ export default function StepCommercials() {
             <Controller
               name="rateBands.short"
               control={control}
-              defaultValue={[150, 300]}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Starting range (per short/story): <span className="font-bold text-primary">{formatRateLabel(field.value)}</span></FormLabel>
@@ -93,7 +91,6 @@ export default function StepCommercials() {
             <Controller
               name="rateBands.whitelist"
               control={control}
-              defaultValue={[300, 800]}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Starting range (whitelisting/30d): <span className="font-bold text-primary">{formatRateLabel(field.value)}</span></FormLabel>
