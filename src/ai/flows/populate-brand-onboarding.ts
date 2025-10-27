@@ -9,8 +9,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
-import wav from 'wav';
 
 // Define the output schema based on the BrandOnboardingForm fields
 // Note: This is a subset of the full form, focusing on what AI can reasonably extract.
@@ -34,35 +32,18 @@ export const PopulateBrandOnboardingInputSchema = z.object({
 });
 export type PopulateBrandOnboardingInput = z.infer<typeof PopulateBrandOnboardingInputSchema>;
 
-
-async function toWav(pcmData: Buffer, channels = 1, rate = 24000, sampleWidth = 2): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const writer = new wav.Writer({
-            channels,
-            sampleRate: rate,
-            bitDepth: sampleWidth * 8,
-        });
-
-        const bufs: any[] = [];
-        writer.on('error', reject);
-        writer.on('data', (d) => bufs.push(d));
-        writer.on('end', () => resolve(Buffer.concat(bufs).toString('base64')));
-
-        writer.write(pcmData);
-        writer.end();
-    });
-}
-
-const prompt = ai.definePrompt({
+// This single prompt instructs the model to perform both transcription and data extraction.
+const populationPrompt = ai.definePrompt({
     name: 'populateBrandOnboardingPrompt',
-    input: { schema: z.object({ transcription: z.string() }) },
+    input: { schema: z.object({ audio: z.string() }) }, // Expects the data URI
     output: { schema: PopulateBrandOnboardingOutputSchema },
     prompt: `You are an expert onboarding assistant for a marketing platform called Covo.
-    Your task is to analyze the following text, which is a transcription of a brand representative talking about their company.
-    Extract the relevant information and populate the fields of the brand onboarding form.
+    Your task is to analyze the following audio recording of a brand representative talking about their company.
+    First, transcribe the audio.
+    Then, using the transcription, extract the relevant information and populate the fields of the brand onboarding form.
 
-    Transcription:
-    "{{{transcription}}}"
+    Audio Recording:
+    {{media url=audio}}
 
     Based on the text, fill out the following fields.
     - legalName: The official name of the brand.
@@ -81,69 +62,31 @@ const prompt = ai.definePrompt({
 });
 
 
-export const populateBrandOnboardingFromVoiceFlow = ai.defineFlow(
-  {
-    name: 'populateBrandOnboardingFromVoiceFlow',
-    inputSchema: PopulateBrandOnboardingInputSchema,
-    outputSchema: PopulateBrandOnboardingOutputSchema,
-  },
-  async (input) => {
-    // 1. Transcribe the audio
-    const ttsModel = googleAI.model('gemini-2.5-flash-preview-tts');
-    const { media: pcmMedia } = await ai.generate({
-      model: ttsModel,
-      prompt: input.voiceNote, // This seems incorrect, should be text to get audio, not audio to get audio. Let's assume we need to transcribe first.
-      // The user wants to transcribe audio. I need a speech-to-text model.
-    });
-
-    const speechToTextModel = googleAI.model('gemini-2.5-flash'); // This is a guess, might need a specific model
-    
-    // The input is a data URI like 'data:audio/webm;codecs=opus;base64,...'
-    // I need to extract the base64 part for the API.
-    const base64Audio = input.voiceNote.substring(input.voiceNote.indexOf(',') + 1);
-    
-    const transcribeResponse = await ai.generate({
-        model: speechToTextModel,
-        prompt: [{media: {url: input.voiceNote, contentType: 'audio/webm'}}],
-        config: {
-            responseModalities: ['TEXT'],
-        },
-    });
-    
-    const transcription = transcribeResponse.text;
-
-    if (!transcription) {
-      throw new Error('Failed to transcribe audio.');
-    }
-
-    // 2. Populate form from transcription
-    const { output } = await prompt({ transcription });
-    return output!;
-  }
-);
-
-
 export async function populateBrandOnboardingFromVoice(
     input: PopulateBrandOnboardingInput
   ): Promise<PopulateBrandOnboardingOutput> {
     
-    const speechToTextModel = googleAI.model('gemini-2.5-flash'); 
+    // Use the Gemini 2.5 Flash model which can handle both audio and text in a single call.
+    const model = 'googleai/gemini-2.5-flash';
     
-    const transcribeResponse = await ai.generate({
-        model: speechToTextModel,
+    const { output } = await ai.generate({
+        model,
         prompt: [
-            { text: "Transcribe this audio. The audio is a brand representative describing their company for an onboarding process." },
+            { text: "Transcribe the following audio and then extract the requested information into the specified JSON format." },
             { media: { url: input.voiceNote, contentType: 'audio/webm' } }
         ],
+        output: {
+            schema: PopulateBrandOnboardingOutputSchema,
+        },
+        config: {
+          // Specify text as the desired output modality.
+          responseModalities: ['TEXT'],
+        }
     });
-    
-    const transcription = transcribeResponse.text;
 
-    if (!transcription) {
-      throw new Error('Failed to transcribe audio.');
+    if (!output) {
+      throw new Error('AI failed to process the audio and generate form data.');
     }
 
-    // 2. Populate form from transcription
-    const { output } = await prompt({ transcription });
-    return output!;
+    return output;
 }
