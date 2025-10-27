@@ -8,9 +8,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ui/progress-bar';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import CovoLogo from '@/components/covo-logo';
 
+import StepVoice from '@/components/onboarding/brand/step-voice';
 import StepEssentials from '@/components/onboarding/brand/step-essentials';
 import StepCommerce from '@/components/onboarding/brand/step-commerce';
 import StepAudience from '@/components/onboarding/brand/step-audience';
@@ -21,8 +22,12 @@ import StepAssets from '@/components/onboarding/brand/step-assets';
 import StepRouting from '@/components/onboarding/brand/step-routing';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import { populateBrandOnboardingFromVoice } from '@/ai/flows/populate-brand-onboarding';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
+  // Step 0: Voice
+  voiceNote: z.any().optional(),
   // Step 1: Essentials
   logo: z.any().optional(),
   domain: z.string().optional(),
@@ -67,16 +72,16 @@ const formSchema = z.object({
   }).optional(),
   creatives: z.array(z.any()).default([]),
   topSkus: z.array(z.string()).default([]),
-  voiceNote: z.any().optional(),
   // Step 8: Routing
   role: z.string().optional(),
   approver: z.string().optional(),
   notifications: z.array(z.string()).default([]),
 });
 
-type BrandOnboardingForm = z.infer<typeof formSchema>;
+export type BrandOnboardingForm = z.infer<typeof formSchema>;
 
 const steps = [
+  { id: 'voice', title: 'Tell Us About Your Brand', component: StepVoice },
   { id: 'essentials', title: 'Essentials', component: StepEssentials },
   { id: 'commerce', title: 'Commerce & Tracking', component: StepCommerce },
   { id: 'audience', title: 'Audience & Positioning', component: StepAudience },
@@ -91,6 +96,8 @@ export default function BrandOnboardingPage() {
   const [currentStep, setCurrentStep] = React.useState(0);
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
+  const [isPopulating, setIsPopulating] = React.useState(false);
 
   const methods = useForm<BrandOnboardingForm>({
     resolver: zodResolver(formSchema),
@@ -123,19 +130,63 @@ export default function BrandOnboardingPage() {
     },
   });
 
+  const { reset } = methods;
+
   React.useEffect(() => {
     if (!isUserLoading && !user) {
-      // Redirect to signup if not logged in
       router.replace('/signup?type=brand');
     }
   }, [user, isUserLoading, router]);
 
+  const handleVoiceSubmit = async (audioDataUri: string) => {
+    setIsPopulating(true);
+    toast({
+      title: 'AI is at work!',
+      description: 'Analyzing your voice note to populate your profile...',
+    });
+    try {
+      const result = await populateBrandOnboardingFromVoice({ voiceNote: audioDataUri });
+      if (result) {
+        // We need to keep some values from the form, like the voice note itself.
+        const currentValues = methods.getValues();
+        reset({ ...currentValues, ...result });
+        toast({
+          title: 'Profile populated!',
+          description: 'Your onboarding form has been pre-filled. Please review.',
+        });
+        setCurrentStep(currentStep + 1);
+      }
+    } catch (error) {
+      console.error("Failed to populate from voice:", error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Population Failed',
+        description: 'Could not process the voice note. Please proceed manually.',
+      });
+      setCurrentStep(currentStep + 1); // Move to next step even on failure
+    } finally {
+      setIsPopulating(false);
+    }
+  }
 
   const nextStep = () => {
+    if (currentStep === 0) {
+      const voiceNote = methods.getValues('voiceNote');
+      if (voiceNote) {
+        handleVoiceSubmit(voiceNote);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'No Voice Note',
+          description: 'Please record a voice note to proceed.',
+        });
+      }
+      return;
+    }
+
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      // On last step, submit
       methods.handleSubmit(onSubmit)();
     }
   };
@@ -148,12 +199,11 @@ export default function BrandOnboardingPage() {
 
   const onSubmit = (data: BrandOnboardingForm) => {
     console.log('Form data submitted:', data);
-    // Here you would save the data to Firestore against the user.uid
     router.push('/dashboard');
   };
 
   const ActiveStepComponent = steps[currentStep].component;
-  
+
   if (isUserLoading || !user) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -194,15 +244,16 @@ export default function BrandOnboardingPage() {
 
         <footer className="sticky bottom-0 z-40 bg-background/80 backdrop-blur-lg border-t">
           <div className="container flex h-20 items-center justify-between">
-            <Button variant="ghost" onClick={prevStep} disabled={currentStep === 0}>
+            <Button variant="ghost" onClick={prevStep} disabled={currentStep === 0 || isPopulating}>
               <ArrowLeft className="mr-2 h-4 w-4" /> Previous
             </Button>
             <div className="text-center">
               <p className="font-bold text-lg">{steps[currentStep].title}</p>
             </div>
-            <Button onClick={nextStep}>
-              {currentStep === steps.length - 1 ? 'Finish & Go To Dashboard' : 'Next'}
-              <ArrowRight className="ml-2 h-4 w-4" />
+            <Button onClick={nextStep} disabled={isPopulating}>
+              {isPopulating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {currentStep === 0 ? 'Analyze & Continue' : currentStep === steps.length - 1 ? 'Finish & Go To Dashboard' : 'Next'}
+              {currentStep !== 0 && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
           </div>
         </footer>

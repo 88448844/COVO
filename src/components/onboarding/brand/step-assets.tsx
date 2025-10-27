@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, Mic, X } from 'lucide-react';
+import { UploadCloud, X } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { ChipToggleGroup } from '@/components/ui/chip-toggle-group';
@@ -30,7 +30,6 @@ const topSkusOptions = [
 export default function StepAssets() {
   const { control, setValue } = useFormContext();
   const [creatives, setCreatives] = useState<File[]>([]);
-  const [isRecording, setIsRecording] = useState(false);
 
   const handleCreativeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -47,11 +46,6 @@ export default function StepAssets() {
     setValue('creatives', newCreatives);
   };
   
-  const handleVoiceNote = () => {
-    // Placeholder for voice recording logic
-    setIsRecording(!isRecording);
-  };
-
   return (
     <div className="container py-8">
       <Card className="max-w-4xl mx-auto">
@@ -136,23 +130,6 @@ export default function StepAssets() {
               </FormItem>
             )}
           />
-
-          <FormItem>
-            <FormLabel>"How should your brand feel?"</FormLabel>
-            <FormDescription>Record a 15-30 second voice note to give creators a feel for your brand's vibe.</FormDescription>
-            <div className='flex justify-center pt-4'>
-                <Button 
-                    type='button' 
-                    size="icon" 
-                    className={`h-24 w-24 rounded-full ${isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-primary'}`}
-                    onClick={handleVoiceNote}
-                >
-                    <Mic className="h-12 w-12" />
-                </Button>
-            </div>
-            {isRecording && <p className="text-center text-red-500 font-medium mt-2">Recording...</p>}
-          </FormItem>
-
         </CardContent>
       </Card>
     </div>

@@ -8,9 +8,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-// Input and Output schemas are now defined in the client component.
-// This file only defines and exports the server action.
-
 const GetSocialStatsInputSchema = z.object({
   platform: z.enum(['youtube', 'tiktok']),
   handle: z.string().describe('The handle or username of the user on the platform.'),

@@ -10,5 +10,6 @@ import '@/ai/flows/use-ai-campaign-conversation.ts';
 import '@/ai/flows/generate-ai-creator-recommendations.ts';
 import '@/ai/flows/generate-ai-dashboard-data.ts';
 import '@/ai/flows/get-social-stats.ts';
+import '@/ai/flows/populate-brand-onboarding.ts';
 
 
