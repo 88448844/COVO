@@ -35,7 +35,7 @@ export default function SignupPage() {
     if (!isUserLoading && user) {
       // User is already signed in, redirect them.
       const redirectPath = userType === 'brand' ? '/dashboard' : 
-                           userType === 'creator' ? '/onboarding/creator' : '/dashboard';
+                           userType === 'creator' ? '/dashboard/creator' : '/dashboard';
       router.replace(redirectPath);
     }
   }, [user, isUserLoading, router, userType]);
@@ -44,9 +44,9 @@ export default function SignupPage() {
   const handleSuccessfulSignup = (signedInUser: User) => {
     toast({
       title: 'Account Created!',
-      description: "Welcome to Covo.",
+      description: "Welcome to COVO.",
     });
-    const redirectPath = userType === 'brand' ? '/dashboard' : '/onboarding/creator';
+    const redirectPath = userType === 'brand' ? '/dashboard' : '/dashboard/creator';
     router.push(redirectPath);
   }
 
