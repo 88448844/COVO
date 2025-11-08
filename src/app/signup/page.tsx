@@ -34,7 +34,8 @@ export default function SignupPage() {
   useEffect(() => {
     if (!isUserLoading && user) {
       // User is already signed in, redirect them.
-      const redirectPath = userType === 'creator' ? '/onboarding/creator' : '/onboarding/brand';
+      const redirectPath = userType === 'brand' ? '/dashboard' : 
+                           userType === 'creator' ? '/onboarding/creator' : '/dashboard';
       router.replace(redirectPath);
     }
   }, [user, isUserLoading, router, userType]);
@@ -43,9 +44,9 @@ export default function SignupPage() {
   const handleSuccessfulSignup = (signedInUser: User) => {
     toast({
       title: 'Account Created!',
-      description: "Let's get you set up.",
+      description: "Welcome to Covo.",
     });
-    const redirectPath = userType === 'creator' ? '/onboarding/creator' : '/onboarding/brand';
+    const redirectPath = userType === 'brand' ? '/dashboard' : '/onboarding/creator';
     router.push(redirectPath);
   }
 
@@ -102,7 +103,7 @@ export default function SignupPage() {
         <div className="w-full max-w-md space-y-8 text-center">
           <CovoLogo className="mx-auto text-6xl" />
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">Join Covo</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Join COVO</h1>
             <p className="text-muted-foreground">
               How would you like to get started?
             </p>
