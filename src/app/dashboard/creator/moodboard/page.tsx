@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { UploadCloud, X, RefreshCw, Save, Loader2 } from 'lucide-react'
 import { CreatorDashboardDock } from '@/components/dashboard/creator-dock'
-import { useUser, useDoc, useMemoFirebase } from '@/firebase'
+import { useUser, useDoc, useMemoFirebase, errorEmitter } from '@/firebase'
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, setDoc, getFirestore } from 'firebase/firestore'
 import { useToast } from '@/hooks/use-toast'
 import { Skeleton } from '@/components/ui/skeleton'
+import { FirestorePermissionError } from '@/firebase/errors'
 
 const MAX_IMAGES = 9;
 
@@ -71,6 +72,7 @@ export default function MoodboardPage() {
         return;
     }
     setIsSaving(true);
+    
     try {
         const uploadedUrls = await Promise.all(
             localImages.map(async (image) => {
@@ -81,17 +83,36 @@ export default function MoodboardPage() {
         );
         
         const finalImageUrls = [...savedImageUrls, ...uploadedUrls];
-        await setDoc(doc(firestore, `creatorProfiles/${user.uid}`), { moodboardImages: finalImageUrls }, { merge: true });
-        
-        setSavedImageUrls(finalImageUrls);
-        setLocalImages([]);
-        setIsDirty(false);
-        toast({ title: 'Moodboard saved!' });
+        const docRef = doc(firestore, `creatorProfiles/${user.uid}`);
+        const dataToSave = { moodboardImages: finalImageUrls, userId: user.uid };
+
+        // Use the non-blocking Firestore write with proper error handling
+        setDoc(docRef, dataToSave, { merge: true })
+          .then(() => {
+              setSavedImageUrls(finalImageUrls);
+              setLocalImages([]);
+              setIsDirty(false);
+              toast({ title: 'Moodboard saved!' });
+          })
+          .catch(serverError => {
+            // This now creates and emits a detailed error for debugging.
+            const permissionError = new FirestorePermissionError({
+              path: docRef.path,
+              operation: 'update',
+              requestResourceData: dataToSave,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+
+            // Also show a user-facing toast.
+            toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard. Check the console for details.' });
+          })
+          .finally(() => {
+             setIsSaving(false);
+          });
 
     } catch (error) {
-        console.error("Error saving moodboard:", error);
-        toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard.' });
-    } finally {
+        console.error("Error during image upload:", error);
+        toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload images.' });
         setIsSaving(false);
     }
   }
