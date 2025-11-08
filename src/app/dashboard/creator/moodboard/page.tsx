@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { UploadCloud, X } from 'lucide-react'
-import { CreatorDashboardSidebar } from '@/components/dashboard/creator-sidebar'
+import { CreatorDashboardDock } from '@/components/dashboard/creator-dock'
 
 export default function MoodboardPage() {
   const [images, setImages] = useState<string[]>([])
@@ -23,9 +23,8 @@ export default function MoodboardPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
-      <CreatorDashboardSidebar />
-      <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
-        <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+      <CreatorDashboardDock />
+      <main className="flex-1 items-start gap-4 p-4 pt-20 sm:px-6 md:gap-8">
           <Card>
             <CardHeader>
               <CardTitle>My Moodboard</CardTitle>
@@ -88,8 +87,7 @@ export default function MoodboardPage() {
               )}
             </CardContent>
           </Card>
-        </main>
-      </div>
+      </main>
     </div>
   )
 }
