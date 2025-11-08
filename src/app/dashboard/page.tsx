@@ -1,155 +1,39 @@
 'use client';
 import * as React from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { DashboardHeader } from '@/components/dashboard/header';
-import { DashboardSidebar } from '@/components/dashboard/sidebar';
-import { OverviewStats } from '@/components/dashboard/overview-stats';
-import { PerformanceChart } from '@/components/dashboard/performance-chart';
-import { CreatorRecommendations } from '@/components/dashboard/creator-recommendations';
-import { RecentCampaigns } from '@/components/dashboard/recent-campaigns';
 import { useUser } from '@/firebase';
-import { generateAIDashboardData } from '@/ai/flows/generate-ai-dashboard-data';
-import type { GenerateAIDashboardDataOutput } from '@/ai/flows/generate-ai-dashboard-data';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter, useSearchParams } from 'next/navigation';
 
-function DashboardLoading() {
-  return (
-    <div className="flex min-h-screen w-full flex-col bg-background">
-      <DashboardSidebar />
-      <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
-        <DashboardHeader />
-        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
-          <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[...Array(4)].map((_, i) => (
-                <Card key={i}>
-                  <CardHeader className="pb-2">
-                    <Skeleton className="h-4 w-2/4" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-6 w-3/4" />
-                    <Skeleton className="mt-2 h-3 w-1/2" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            <Card>
-              <CardHeader className="pb-4">
-                <Skeleton className="h-6 w-1/4" />
-                <Skeleton className="h-4 w-2/4" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-[250px] w-full" />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <Skeleton className="h-6 w-1/4" />
-                <Skeleton className="h-4 w-2/4" />
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={i} className="flex items-center gap-4">
-                      <Skeleton className="h-10 w-10 rounded-md" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-3/4" />
-                      </div>
-                      <Skeleton className="h-4 w-1/4" />
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
-             <Card>
-              <CardHeader>
-                <Skeleton className="h-6 w-1/2" />
-                <Skeleton className="h-4 w-3/4" />
-              </CardHeader>
-              <CardContent>
-                 <div className="space-y-4">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={i} className="flex items-center gap-4">
-                      <Skeleton className="h-12 w-12 rounded-full" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-3/4" />
-                         <Skeleton className="h-3 w-1/2" />
-                      </div>
-                      <Skeleton className="h-8 w-16" />
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </main>
-      </div>
-    </div>
-  )
-}
-
-export default function DashboardPage() {
+// This page is a router. It checks the user type and redirects to the appropriate dashboard.
+export default function DashboardRedirectPage() {
   const { user, isUserLoading } = useUser();
-  const [data, setData] = React.useState<GenerateAIDashboardDataOutput | null>(null);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   React.useEffect(() => {
-    async function fetchData() {
-      if (user) {
-        setIsLoading(true);
-        try {
-          const dashboardData = await generateAIDashboardData({ userId: user.uid });
-          setData(dashboardData);
-        } catch (error) {
-          console.error("Failed to generate AI dashboard data", error);
-        } finally {
-          setIsLoading(false);
-        }
-      }
+    if (isUserLoading) {
+      return; // Wait until user status is determined
     }
-    if (!isUserLoading) {
-      fetchData();
-    }
-  }, [user, isUserLoading]);
 
-  if (isUserLoading || isLoading || !data) {
-    return <DashboardLoading />;
-  }
+    if (!user) {
+      router.replace('/login'); // Not logged in, send to login
+      return;
+    }
+
+    // This is a simple heuristic. In a real app, you'd store the user type in Firestore.
+    // For now, we'll assume a user might be a creator if they previously went through that flow.
+    const userType = searchParams.get('type');
+
+    if (userType === 'creator') {
+       router.replace('/dashboard/creator');
+    } else {
+       // Default to brand dashboard
+       router.replace('/dashboard/brand');
+    }
+  }, [user, isUserLoading, router, searchParams]);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background">
-      <DashboardSidebar />
-      <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
-        <DashboardHeader />
-        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
-          <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
-            <OverviewStats stats={data.overviewStats} />
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Campaign Performance</CardTitle>
-                <CardDescription>
-                  Track your campaign engagement and ROI over the last 6 months.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <PerformanceChart chartData={data.performanceChart} />
-              </CardContent>
-            </Card>
-            <RecentCampaigns campaigns={data.recentCampaigns} />
-          </div>
-          <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
-            <CreatorRecommendations creators={data.creatorRecommendations} />
-          </div>
-        </main>
-      </div>
+    <div className="flex h-screen w-full items-center justify-center bg-background">
+      <p>Loading your dashboard...</p>
     </div>
   );
 }

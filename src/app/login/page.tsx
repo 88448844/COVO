@@ -29,7 +29,7 @@ export default function LoginPage() {
         title: 'Signed In!',
         description: 'Welcome back.',
       });
-      router.push('/dashboard');
+      router.push('/dashboard'); // Redirect to the main dashboard router
     } catch (error: any) {
       console.error(error);
       toast({
@@ -51,7 +51,7 @@ export default function LoginPage() {
         title: 'Signed In!',
         description: 'Welcome back.',
       });
-      router.push('/dashboard');
+      router.push('/dashboard'); // Redirect to the main dashboard router
     } catch (error: any) {
       console.error(error);
       toast({

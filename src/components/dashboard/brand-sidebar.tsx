@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/tooltip';
 import CovoLogo from '../covo-logo';
 
-export function DashboardSidebar() {
+export function BrandDashboardSidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
       <TooltipProvider>
@@ -25,12 +25,12 @@ export function DashboardSidebar() {
             className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
           >
             <CovoLogo className="h-6 w-6 transition-all group-hover:scale-110" />
-            <span className="sr-only">Covo</span>
+            <span className="sr-only">COVO</span>
           </Link>
           <Tooltip>
             <TooltipTrigger asChild>
               <Link
-                href="/dashboard"
+                href="/dashboard/brand"
                 className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
               >
                 <Home className="h-5 w-5" />

@@ -31,24 +31,21 @@ export default function SignupPage() {
     }
   }, [searchParams]);
 
-  useEffect(() => {
-    if (!isUserLoading && user) {
-      // User is already signed in, redirect them.
-      const redirectPath = userType === 'brand' ? '/dashboard' : 
-                           userType === 'creator' ? '/dashboard/creator' : '/dashboard';
-      router.replace(redirectPath);
-    }
-  }, [user, isUserLoading, router, userType]);
-  
-
-  const handleSuccessfulSignup = (signedInUser: User) => {
+  const handleSuccessfulSignup = (signedInUser: User, type: 'brand' | 'creator') => {
     toast({
       title: 'Account Created!',
       description: "Welcome to COVO.",
     });
-    const redirectPath = userType === 'brand' ? '/dashboard' : '/dashboard/creator';
-    router.push(redirectPath);
+    // Redirect to the main dashboard router, passing the type along
+    router.push(`/dashboard?type=${type}`);
   }
+
+  useEffect(() => {
+    if (!isUserLoading && user && userType) {
+      // User is already signed in, redirect them.
+      router.replace(`/dashboard?type=${userType}`);
+    }
+  }, [user, isUserLoading, router, userType]);
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +57,7 @@ export default function SignupPage() {
     setIsLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      handleSuccessfulSignup(userCredential.user);
+      handleSuccessfulSignup(userCredential.user, userType);
     } catch (error: any) {
       console.error(error);
       toast({
@@ -83,7 +80,7 @@ export default function SignupPage() {
     try {
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, provider);
-      handleSuccessfulSignup(userCredential.user);
+      handleSuccessfulSignup(userCredential.user, userType);
     } catch (error: any) {
       console.error(error);
       toast({
