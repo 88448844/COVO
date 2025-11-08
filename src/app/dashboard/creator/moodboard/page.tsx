@@ -1,37 +1,126 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { UploadCloud, X, RefreshCw } from 'lucide-react'
+import { UploadCloud, X, RefreshCw, Save, Loader2 } from 'lucide-react'
 import { CreatorDashboardDock } from '@/components/dashboard/creator-dock'
+import { useUser, useDoc, useMemoFirebase } from '@/firebase'
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { doc, setDoc, getFirestore } from 'firebase/firestore'
+import { useToast } from '@/hooks/use-toast'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const MAX_IMAGES = 9;
 
+type CreatorProfile = {
+    moodboardImages?: string[];
+}
+
 export default function MoodboardPage() {
-  const [images, setImages] = useState<string[]>([])
+  const { user, isUserLoading } = useUser();
+  const firestore = getFirestore();
+  const storage = getStorage();
+  const { toast } = useToast();
+
+  const creatorProfileRef = useMemoFirebase(() => 
+    user ? doc(firestore, `creatorProfiles/${user.uid}`) : null
+  , [firestore, user]);
+  
+  const { data: creatorProfile, isLoading: isProfileLoading } = useDoc<CreatorProfile>(creatorProfileRef);
+
+  const [localImages, setLocalImages] = useState<{file: File, url: string}[]>([]);
+  const [savedImageUrls, setSavedImageUrls] = useState<string[]>([]);
+  const [isDirty, setIsDirty] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (creatorProfile && creatorProfile.moodboardImages) {
+        setSavedImageUrls(creatorProfile.moodboardImages);
+    }
+  }, [creatorProfile]);
+
+  const allImages = [...savedImageUrls, ...localImages.map(i => i.url)];
+  const isComplete = allImages.length === MAX_IMAGES;
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || [])
-    const remainingSlots = MAX_IMAGES - images.length;
+    const remainingSlots = MAX_IMAGES - allImages.length;
     const filesToUpload = files.slice(0, remainingSlots);
     
-    const newImageUrls = filesToUpload.map(file => URL.createObjectURL(file))
-    setImages(prev => [...prev, ...newImageUrls])
+    const newImageObjects = filesToUpload.map(file => ({file, url: URL.createObjectURL(file)}));
+    setLocalImages(prev => [...prev, ...newImageObjects]);
+    setIsDirty(true);
   }
 
-  const removeImage = (index: number) => {
-    setImages(prev => prev.filter((_, i) => i !== index))
+  const removeImage = (index: number, type: 'saved' | 'local') => {
+    if (type === 'saved') {
+        setSavedImageUrls(prev => prev.filter((_, i) => i !== index));
+    } else {
+        setLocalImages(prev => prev.filter((_, i) => i !== (index - savedImageUrls.length)));
+    }
+    setIsDirty(true);
   }
+
+  const handleSave = async () => {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Not logged in.'});
+        return;
+    }
+    setIsSaving(true);
+    try {
+        const uploadedUrls = await Promise.all(
+            localImages.map(async (image) => {
+                const storageRef = ref(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
+                const snapshot = await uploadBytes(storageRef, image.file);
+                return getDownloadURL(snapshot.ref);
+            })
+        );
+        
+        const finalImageUrls = [...savedImageUrls, ...uploadedUrls];
+        await setDoc(doc(firestore, `creatorProfiles/${user.uid}`), { moodboardImages: finalImageUrls }, { merge: true });
+        
+        setSavedImageUrls(finalImageUrls);
+        setLocalImages([]);
+        setIsDirty(false);
+        toast({ title: 'Moodboard saved!' });
+
+    } catch (error) {
+        console.error("Error saving moodboard:", error);
+        toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard.' });
+    } finally {
+        setIsSaving(false);
+    }
+  }
+
 
   const resetMoodboard = () => {
-    setImages([]);
+    setLocalImages([]);
+    setSavedImageUrls([]);
+    setIsDirty(true);
   }
   
-  const isComplete = images.length === MAX_IMAGES;
+  if (isUserLoading || isProfileLoading) {
+    return (
+      <div className="flex min-h-screen w-full flex-col bg-background">
+        <CreatorDashboardDock />
+        <main className="flex-1 items-start gap-4 p-4 pt-24 sm:px-6 md:gap-8">
+            <Card>
+              <CardHeader>
+                <Skeleton className="h-6 w-1/4" />
+                <Skeleton className="h-4 w-2/4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-64 w-full" />
+              </CardContent>
+            </Card>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -45,16 +134,24 @@ export default function MoodboardPage() {
                   <CardDescription>
                     {isComplete 
                       ? "Your aesthetic is complete. Here's your final moodboard."
-                      : "Upload up to 9 images that define your style. The more you add, the better we can match you."
+                      : `Upload up to ${MAX_IMAGES} images that define your style. (${allImages.length}/${MAX_IMAGES})`
                     }
                   </CardDescription>
                 </div>
-                {isComplete && (
-                  <Button variant="outline" onClick={resetMoodboard}>
-                    <RefreshCw className="mr-2 h-4 w-4" />
-                    Reset Moodboard
-                  </Button>
-                )}
+                <div className="flex gap-2">
+                   {isDirty && (
+                     <Button onClick={handleSave} disabled={isSaving}>
+                       {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                       Save Moodboard
+                     </Button>
+                   )}
+                   {(isComplete || allImages.length > 0) && (
+                    <Button variant="outline" onClick={resetMoodboard}>
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      Reset
+                    </Button>
+                  )}
+                </div>
               </div>
             </CardHeader>
             <CardContent>
@@ -69,7 +166,7 @@ export default function MoodboardPage() {
                       <p className="mb-2 text-sm text-muted-foreground">
                         <span className="font-semibold">Click to upload</span> or drag and drop
                       </p>
-                      <p className="text-xs text-muted-foreground">PNG, JPG, GIF ({images.length}/{MAX_IMAGES})</p>
+                      <p className="text-xs text-muted-foreground">PNG, JPG, GIF</p>
                     </div>
                     <Input
                       id="image-upload"
@@ -84,42 +181,47 @@ export default function MoodboardPage() {
                 </div>
               )}
 
-              {images.length > 0 ? (
+              {allImages.length > 0 ? (
                  isComplete ? (
-                    <div className="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg shadow-md aspect-square">
-                      {images.map((src, index) => (
-                        <div key={index} className="relative aspect-square">
-                          <Image
-                            src={src}
-                            alt={`moodboard-image-${index}`}
-                            fill
-                            className="object-cover"
-                          />
+                    <div className="w-full max-w-xl mx-auto aspect-square">
+                        <div className="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg shadow-md aspect-square">
+                        {allImages.map((src, index) => (
+                            <div key={index} className="relative aspect-square">
+                            <Image
+                                src={src}
+                                alt={`moodboard-image-${index}`}
+                                fill
+                                className="object-cover"
+                            />
+                            </div>
+                        ))}
                         </div>
-                      ))}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                      {images.map((src, index) => (
-                        <div key={index} className="relative group aspect-square">
-                          <Image
-                            src={src}
-                            alt={`moodboard-image-${index}`}
-                            fill
-                            className="object-cover rounded-lg"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="icon"
-                              onClick={() => removeImage(index)}
-                            >
-                              <X className="h-5 w-5" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
+                      {allImages.map((src, index) => {
+                         const isSaved = index < savedImageUrls.length;
+                         return (
+                            <div key={src} className="relative group aspect-square">
+                            <Image
+                                src={src}
+                                alt={`moodboard-image-${index}`}
+                                fill
+                                className="object-cover rounded-lg"
+                            />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
+                                <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                onClick={() => removeImage(index, isSaved ? 'saved' : 'local')}
+                                >
+                                <X className="h-5 w-5" />
+                                </Button>
+                            </div>
+                            </div>
+                         )
+                      })}
                     </div>
                   )
               ) : (

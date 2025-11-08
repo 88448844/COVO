@@ -83,7 +83,7 @@ service cloud.firestore {
      * @principle Enforces document ownership for writes and prevents unauthorized access.
      */
     match /brands/{brandId}/identity/{brandIdentityId} {
-      allow get, list: if false;
+      allow get, list: if isOwner(brandId);
       allow create: if isOwner(brandId);
       allow update: if isExistingOwner(brandId);
       allow delete: if isExistingOwner(brandId);
@@ -291,6 +291,10 @@ service cloud.firestore {
       allow create: if isOwner(brandId);
       allow update: if isExistingOwner(brandId);
       allow delete: if isExistingOwner(brandId);
+    }
+    
+    match /creatorProfiles/{userId} {
+      allow read, write: if request.auth.uid == userId;
     }
   }
 }

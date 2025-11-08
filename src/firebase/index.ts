@@ -3,6 +3,7 @@ import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore'
 import { getFunctions, Functions } from 'firebase/functions';
+import { getStorage, FirebaseStorage } from 'firebase/storage';
 
 // This function is now universal (can be called on client or server).
 // It returns a non-proxied object, which is safe.
@@ -24,12 +25,13 @@ export function getServerSdks(): { auth: Auth; firestore: Firestore; firebaseApp
 }
 
 // Client-side SDK getter. This is intended to be used within client components.
-export function getClientSdks(): { auth: Auth; firestore: Firestore; firebaseApp: FirebaseApp, functions: Functions } {
+export function getClientSdks(): { auth: Auth; firestore: Firestore; firebaseApp: FirebaseApp, functions: Functions, storage: FirebaseStorage } {
   const firebaseApp = initializeFirebase();
   const auth = getAuth(firebaseApp);
   const firestore = getFirestore(firebaseApp);
   const functions = getFunctions(firebaseApp);
-  return { auth, firestore, firebaseApp, functions };
+  const storage = getStorage(firebaseApp);
+  return { auth, firestore, firebaseApp, functions, storage };
 }
 
 

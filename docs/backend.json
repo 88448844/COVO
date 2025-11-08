@@ -846,12 +846,34 @@
         "basics",
         "totals"
       ]
+    },
+     "CreatorProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CreatorProfile",
+      "type": "object",
+      "description": "Represents a creator's profile, including their moodboard.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The user ID of the creator."
+        },
+        "moodboardImages": {
+          "type": "array",
+          "description": "A list of URLs for the creator's moodboard images.",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "required": ["userId"]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
@@ -1211,8 +1233,19 @@
             }
           ]
         }
+      },
+      {
+        "path": "/creatorProfiles/{userId}",
+        "definition": {
+          "entityName": "CreatorProfile",
+          "schema": { "$ref": "#/backend/entities/CreatorProfile" },
+          "description": "Stores a creator's public profile information, including their moodboard.",
+          "params": [
+            { "name": "userId", "description": "The user ID of the creator." }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the brand onboarding process and the core features of the Covo platform, prioritizing authorization independence, clarity, and scalability. It leverages structural segregation and denormalization to ensure secure and efficient data access. Each brand will have a root level document with subcollections holding the related entities, thus ensuring data locality and ease of management.\n\nThe design emphasizes Authorization Independence by avoiding `get()` calls in security rules. This is achieved by creating a dedicated collection for each entity (BrandIdentity, BrandCommerce, etc.), each with its own document ID. This ensures that all data required to authorize operations on a given document is present within the document itself or accessible through `request.auth.uid`.\n\nThe structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of brand data into separate collections (BrandIdentity, BrandCommerce, etc.) ensures that list operations can be securely performed on each entity without exposing sensitive data from other entities. Security rules can be applied at the collection level to control access to each entity.\n*   **Data Integrity:** By nesting related entities under the `/brands/{brandId}` path, the structure maintains the integrity of the relationship between a Brand and its associated data. Firestore's atomic operations (transactions and batches) can be used to ensure that changes to a Brand and its related entities are consistent.\n\n The addition of `scrapeJobs`, `tiktokProfiles`, and `tiktokVideos` collections supports the new asynchronous, backend-driven scraping architecture. `scrapeJobs` acts as a message queue, `tiktokProfiles` stores the results for user profiles, and `tiktokVideos` stores individual video data. This separation allows for scalable and robust data ingestion from social platforms."
+    "reasoning": "The Firestore structure is designed to support the brand onboarding process and the core features of the Covo platform, prioritizing authorization independence, clarity, and scalability. It leverages structural segregation and denormalization to ensure secure and efficient data access. Each brand will have a root level document with subcollections holding the related entities, thus ensuring data locality and ease of management.\n\nThe design emphasizes Authorization Independence by avoiding `get()` calls in security rules. This is achieved by creating a dedicated collection for each entity (BrandIdentity, BrandCommerce, etc.), each with its own document ID. This ensures that all data required to authorize operations on a given document is present within the document itself or accessible through `request.auth.uid`.\n\nThe structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of brand data into separate collections (BrandIdentity, BrandCommerce, etc.) ensures that list operations can be securely performed on each entity without exposing sensitive data from other entities. Security rules can be applied at the collection level to control access to each entity.\n*   **Data Integrity:** By nesting related entities under the `/brands/{brandId}` path, the structure maintains the integrity of the relationship between a Brand and its associated data. Firestore's atomic operations (transactions and batches) can be used to ensure that changes to a Brand and its related entities are consistent.\n\n The addition of `scrapeJobs`, `tiktokProfiles`, and `tiktokVideos` collections supports the new asynchronous, backend-driven scraping architecture. `scrapeJobs` acts as a message queue, `tiktokProfiles` stores the results for user profiles, and `tiktokVideos` stores individual video data. This separation allows for scalable and robust data ingestion from social platforms.\n The addition of `creatorProfiles` collection provides a top-level collection to store creator-specific data, such as their moodboard, ensuring data is owned and accessible only by the authenticated creator."
   }
 }
