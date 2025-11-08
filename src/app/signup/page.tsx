@@ -10,6 +10,7 @@ import { useAuth, useUser } from '@/firebase';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
