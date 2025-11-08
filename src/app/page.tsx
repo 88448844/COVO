@@ -15,14 +15,14 @@ import SplitText from '@/components/ui/SplitText';
 const menuItems = [
   {
     label: 'For Brands',
-    href: '/onboarding/brand',
+    href: '/signup?type=brand',
     ariaLabel: 'For Brands',
     rotation: -8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
   },
   {
     label: 'For Creators',
-    href: '/onboarding/creator',
+    href: '/signup?type=creator',
     ariaLabel: 'For Creators',
     rotation: 8,
     hoverStyles: { bgColor: 'hsl(var(--primary))', textColor: 'hsl(var(--primary-foreground))' }
@@ -167,13 +167,13 @@ export default function LandingPage() {
               </p>
               <div className="mt-10 flex justify-center lg:justify-start gap-4">
                 <Button size="lg" asChild>
-                  <Link href="/onboarding/brand">
+                  <Link href="/signup?type=brand">
                     I&apos;m a Brand
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild>
-                  <Link href="/onboarding/creator">
+                  <Link href="/signup?type=creator">
                     I&apos;m a Creator
                   </Link>
                 </Button>
