@@ -74,62 +74,42 @@ export default function MoodboardPage() {
     setIsDirty(true);
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!user) {
         toast({ variant: 'destructive', title: 'Not logged in.'});
         return;
     }
-    if (!isDirty && localImages.length === 0) return;
+    if (!isDirty) return;
 
     setIsSaving(true);
     setJustSaved(false);
 
-    // Get a list of the local image URLs for the optimistic UI update
-    const newImageUrls = localImages.map(img => img.url);
-    const finalImageUrls = [...savedImageUrls, ...newImageUrls];
-
-    // Optimistically update the UI
-    setSavedImageUrls(finalImageUrls);
-    setLocalImages([]);
-    setIsDirty(false);
-    
-    // We only want to show the saving/saved state if there were actual local images to upload
-    const hadLocalImagesToUpload = localImages.length > 0;
-    if (hadLocalImagesToUpload) {
-      setIsSaving(false);
-      setJustSaved(true);
-      setTimeout(() => setJustSaved(false), 2000); // Show checkmark for 2 seconds
-    } else {
-      setIsSaving(false);
-    }
-
-
-    // Upload and update in the background
-    const uploadPromises = localImages.map(async (image) => {
-      const sRef = storageRef(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
-      await uploadBytes(sRef, image.file);
-      return getDownloadURL(sRef);
-    });
-
-    // Create a list of URLs that are already persisted (not blob URLs)
-    const previouslySavedUrls = savedImageUrls.filter(url => !url.startsWith('blob:'));
-
-    Promise.all(uploadPromises).then(uploadedUrls => {
-        // Once uploads are complete, create the final array of persisted URLs
-        const finalPersistedUrls = [...previouslySavedUrls, ...uploadedUrls];
-        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
-        set(userProfileRef, finalPersistedUrls).catch(error => {
-           console.error("Error saving moodboard to RTDB:", error);
-           toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard URLs.' });
-           // Here you might want to implement a rollback mechanism
+    try {
+        const uploadPromises = localImages.map(async (image) => {
+          const sRef = storageRef(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
+          await uploadBytes(sRef, image.file);
+          return getDownloadURL(sRef);
         });
-    }).catch(error => {
-        console.error("Error uploading images:", error);
-        toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload your images.' });
-        // Rollback UI to the state before the optimistic update
-        setSavedImageUrls(savedImageUrls); 
-        // Note: The local images are lost in this simple rollback, a more complex implementation could restore them.
-    });
+
+        const uploadedUrls = await Promise.all(uploadPromises);
+        const finalPersistedUrls = [...savedImageUrls, ...uploadedUrls];
+
+        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
+        await set(userProfileRef, finalPersistedUrls);
+        
+        // Update local state after successful save
+        setSavedImageUrls(finalPersistedUrls);
+        setLocalImages([]);
+        setIsDirty(false);
+        setJustSaved(true);
+        setTimeout(() => setJustSaved(false), 2000);
+
+    } catch (error: any) {
+        console.error("Error saving moodboard:", error);
+        toast({ variant: 'destructive', title: 'Save failed', description: error.message || 'Could not save your moodboard.' });
+    } finally {
+        setIsSaving(false);
+    }
   }
 
 
@@ -175,10 +155,10 @@ export default function MoodboardPage() {
                   </CardDescription>
                 </div>
                 <div className="flex gap-2">
-                   {(isDirty || localImages.length > 0) && (
+                   {isDirty && (
                      <Button onClick={handleSave} disabled={isSaving || justSaved}>
                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : justSaved ? <Check className="mr-2 h-4 w-4" /> : null}
-                       {justSaved ? 'Saved!' : 'Save Moodboard'}
+                       {isSaving ? 'Saving...' : justSaved ? 'Saved!' : 'Save Moodboard'}
                      </Button>
                    )}
                    {(isComplete || allImages.length > 0) && (
@@ -272,3 +252,5 @@ export default function MoodboardPage() {
     </div>
   )
 }
+
+    
