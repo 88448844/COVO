@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFormContext, Controller } from 'react-hook-form';
@@ -40,14 +41,15 @@ const formats = [
 ];
 
 const aesthetics = [
-  { name: 'Clean', src: 'https://picsum.photos/seed/clean/200/200', hint: 'minimalist clean' },
-  { name: 'Vibrant', src: 'https://picsum.photos/seed/vibrant/200/200', hint: 'colorful vibrant' },
-  { name: 'Earthy', src: 'https://picsum.photos/seed/earthy/200/200', hint: 'natural earthy' },
-  { name: 'Luxury', src: 'https://picsum.photos/seed/luxury/200/200', hint: 'elegant luxury' },
-  { name: 'Urban', src: 'https://picsum.photos/seed/urban/200/200', hint: 'city urban' },
-  { name: 'Cottagecore', src: 'https://picsum.photos/seed/cottagecore/200/200', hint: 'cozy rustic' },
-  { name: 'Techy', src: 'https://picsum.photos/seed/techy/200/200', hint: 'futuristic tech' },
   { name: 'Minimal', src: 'https://picsum.photos/seed/minimal/200/200', hint: 'simple minimal' },
+  { name: 'Vibrant', src: 'https://picsum.photos/seed/vibrant/200/200', hint: 'colorful vibrant' },
+  { name: 'Luxury', src: 'https://picsum.photos/seed/luxury/200/200', hint: 'elegant luxury' },
+  { name: 'Earthy', src: 'https://picsum.photos/seed/earthy/200/200', hint: 'natural earthy' },
+  { name: 'Urban', src: 'https://picsum.photos/seed/urban/200/200', hint: 'city urban' },
+  { name: 'Cinematic', src: 'https://picsum.photos/seed/cinematic/200/200', hint: 'dramatic cinematic' },
+  { name: 'Cozy', src: 'https://picsum.photos/seed/cozy/200/200', hint: 'warm cozy' },
+  { name: 'Edgy', src: 'https://picsum.photos/seed/edgy/200/200', hint: 'dark edgy' },
+  { name: 'Playful', src: 'https://picsum.photos/seed/playful/200/200', hint: 'fun playful' },
 ];
 
 const noTopics = [
@@ -139,7 +141,7 @@ export default function StepCreatorPrefs() {
           <FormItem>
             <FormLabel>Pick your vibe (moodboard)</FormLabel>
             <FormDescription>Select the styles that best represent your brand's aesthetic.</FormDescription>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+            <div className="grid grid-cols-3 md:grid-cols-5 gap-4 pt-2">
               {aesthetics.map((aesthetic) => {
                 const isSelected = selectedAesthetics.includes(aesthetic.name);
                 return (
