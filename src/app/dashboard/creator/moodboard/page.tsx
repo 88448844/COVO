@@ -1,48 +1,53 @@
 
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { UploadCloud, X, RefreshCw, Save, Loader2 } from 'lucide-react'
+import { UploadCloud, X, RefreshCw, Loader2 } from 'lucide-react'
 import { CreatorDashboardDock } from '@/components/dashboard/creator-dock'
-import { useUser, useDoc, useMemoFirebase, errorEmitter } from '@/firebase'
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc, getFirestore } from 'firebase/firestore'
+import { useUser, useDatabase } from '@/firebase'
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref as databaseRef, set, onValue } from "firebase/database";
 import { useToast } from '@/hooks/use-toast'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FirestorePermissionError } from '@/firebase/errors'
 
 const MAX_IMAGES = 9;
 
-type CreatorProfile = {
-    moodboardImages?: string[];
-}
-
 export default function MoodboardPage() {
   const { user, isUserLoading } = useUser();
-  const firestore = getFirestore();
+  const db = useDatabase();
   const storage = getStorage();
   const { toast } = useToast();
 
-  const creatorProfileRef = useMemoFirebase(() => 
-    user ? doc(firestore, `creatorProfiles/${user.uid}`) : null
-  , [firestore, user]);
-  
-  const { data: creatorProfile, isLoading: isProfileLoading } = useDoc<CreatorProfile>(creatorProfileRef);
-
   const [localImages, setLocalImages] = useState<{file: File, url: string}[]>([]);
   const [savedImageUrls, setSavedImageUrls] = useState<string[]>([]);
+  const [isProfileLoading, setProfileLoading] = useState(true);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (creatorProfile && creatorProfile.moodboardImages) {
-        setSavedImageUrls(creatorProfile.moodboardImages);
+    if (user && db) {
+        setProfileLoading(true);
+        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
+        const unsubscribe = onValue(userProfileRef, (snapshot) => {
+            const data = snapshot.val();
+            setSavedImageUrls(data || []);
+            setProfileLoading(false);
+        }, (error) => {
+            console.error("Error fetching moodboard: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load your moodboard.' });
+            setProfileLoading(false);
+        });
+        
+        return () => unsubscribe();
+    } else if (!isUserLoading) {
+        setProfileLoading(false);
     }
-  }, [creatorProfile]);
+  }, [user, db, isUserLoading, toast]);
+
 
   const allImages = [...savedImageUrls, ...localImages.map(i => i.url)];
   const isComplete = allImages.length === MAX_IMAGES;
@@ -76,43 +81,26 @@ export default function MoodboardPage() {
     try {
         const uploadedUrls = await Promise.all(
             localImages.map(async (image) => {
-                const storageRef = ref(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
-                const snapshot = await uploadBytes(storageRef, image.file);
+                const sRef = storageRef(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
+                const snapshot = await uploadBytes(sRef, image.file);
                 return getDownloadURL(snapshot.ref);
             })
         );
         
         const finalImageUrls = [...savedImageUrls, ...uploadedUrls];
-        const docRef = doc(firestore, `creatorProfiles/${user.uid}`);
-        const dataToSave = { moodboardImages: finalImageUrls, userId: user.uid };
+        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
+        
+        await set(userProfileRef, finalImageUrls);
+        
+        setSavedImageUrls(finalImageUrls);
+        setLocalImages([]);
+        setIsDirty(false);
+        toast({ title: 'Moodboard saved!' });
 
-        // Use the non-blocking Firestore write with proper error handling
-        setDoc(docRef, dataToSave, { merge: true })
-          .then(() => {
-              setSavedImageUrls(finalImageUrls);
-              setLocalImages([]);
-              setIsDirty(false);
-              toast({ title: 'Moodboard saved!' });
-          })
-          .catch(serverError => {
-            // This now creates and emits a detailed error for debugging.
-            const permissionError = new FirestorePermissionError({
-              path: docRef.path,
-              operation: 'update',
-              requestResourceData: dataToSave,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-
-            // Also show a user-facing toast.
-            toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard. Check the console for details.' });
-          })
-          .finally(() => {
-             setIsSaving(false);
-          });
-
-    } catch (error) {
-        console.error("Error during image upload:", error);
-        toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload images.' });
+    } catch (error: any) {
+        console.error("Error saving moodboard:", error);
+        toast({ variant: 'destructive', title: 'Save failed', description: error.message || 'Could not save your moodboard.' });
+    } finally {
         setIsSaving(false);
     }
   }

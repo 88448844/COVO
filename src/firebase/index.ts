@@ -4,6 +4,7 @@ import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore'
 import { getFunctions, Functions } from 'firebase/functions';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
+import { getDatabase, Database } from 'firebase/database'; // Import Realtime Database
 
 // This function is now universal (can be called on client or server).
 // It returns a non-proxied object, which is safe.
@@ -25,13 +26,14 @@ export function getServerSdks(): { auth: Auth; firestore: Firestore; firebaseApp
 }
 
 // Client-side SDK getter. This is intended to be used within client components.
-export function getClientSdks(): { auth: Auth; firestore: Firestore; firebaseApp: FirebaseApp, functions: Functions, storage: FirebaseStorage } {
+export function getClientSdks(): { auth: Auth; firestore: Firestore; firebaseApp: FirebaseApp, functions: Functions, storage: FirebaseStorage, database: Database } {
   const firebaseApp = initializeFirebase();
   const auth = getAuth(firebaseApp);
   const firestore = getFirestore(firebaseApp);
   const functions = getFunctions(firebaseApp);
   const storage = getStorage(firebaseApp);
-  return { auth, firestore, firebaseApp, functions, storage };
+  const database = getDatabase(firebaseApp); // Get Realtime Database instance
+  return { auth, firestore, firebaseApp, functions, storage, database };
 }
 
 

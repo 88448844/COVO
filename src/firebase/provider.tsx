@@ -6,6 +6,7 @@ import { Firestore } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { Functions } from 'firebase/functions';
 import { FirebaseStorage } from 'firebase/storage';
+import { Database } from 'firebase/database'; // Import Realtime Database
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 
 interface FirebaseProviderProps {
@@ -15,6 +16,7 @@ interface FirebaseProviderProps {
   auth: Auth;
   functions: Functions;
   storage: FirebaseStorage;
+  database: Database; // Add Realtime Database
 }
 
 // Internal state for user authentication
@@ -32,6 +34,7 @@ export interface FirebaseContextState {
   auth: Auth | null; // The Auth service instance
   functions: Functions | null;
   storage: FirebaseStorage | null;
+  database: Database | null; // Add Realtime Database
   // User authentication state
   user: User | null;
   isUserLoading: boolean; // True during initial auth check
@@ -45,6 +48,7 @@ export interface FirebaseServicesAndUser {
   auth: Auth;
   functions: Functions;
   storage: FirebaseStorage;
+  database: Database; // Add Realtime Database
   user: User | null;
   isUserLoading: boolean;
   userError: Error | null;
@@ -70,6 +74,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   auth,
   functions,
   storage,
+  database, // Add Realtime Database
 }) => {
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
@@ -101,7 +106,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {
-    const servicesAvailable = !!(firebaseApp && firestore && auth && functions && storage);
+    const servicesAvailable = !!(firebaseApp && firestore && auth && functions && storage && database);
     return {
       areServicesAvailable: servicesAvailable,
       firebaseApp: servicesAvailable ? firebaseApp : null,
@@ -109,11 +114,12 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       auth: servicesAvailable ? auth : null,
       functions: servicesAvailable ? functions : null,
       storage: servicesAvailable ? storage : null,
+      database: servicesAvailable ? database : null, // Add Realtime Database
       user: userAuthState.user,
       isUserLoading: userAuthState.isUserLoading,
       userError: userAuthState.userError,
     };
-  }, [firebaseApp, firestore, auth, functions, storage, userAuthState]);
+  }, [firebaseApp, firestore, auth, functions, storage, database, userAuthState]);
 
   return (
     <FirebaseContext.Provider value={contextValue}>
@@ -134,7 +140,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     throw new Error('useFirebase must be used within a FirebaseProvider.');
   }
 
-  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.functions || !context.storage) {
+  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.functions || !context.storage || !context.database) {
     throw new Error('Firebase core services not available. Check FirebaseProvider props.');
   }
 
@@ -144,6 +150,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     auth: context.auth,
     functions: context.functions,
     storage: context.storage,
+    database: context.database, // Add Realtime Database
     user: context.user,
     isUserLoading: context.isUserLoading,
     userError: context.userError,
@@ -172,6 +179,12 @@ export const useFunctions = (): Functions => {
 export const useStorage = (): FirebaseStorage => {
     const { storage } = useFirebase();
     return storage;
+}
+
+/** Hook to access Realtime Database instance. */
+export const useDatabase = (): Database => {
+  const { database } = useFirebase();
+  return database;
 }
 
 /** Hook to access Firebase App instance. */

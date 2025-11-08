@@ -21,6 +21,7 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       firestore={firebaseServices.firestore}
       functions={firebaseServices.functions}
       storage={firebaseServices.storage}
+      database={firebaseServices.database}
     >
       {children}
     </FirebaseProvider>
