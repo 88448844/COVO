@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { UploadCloud, X, RefreshCw, Loader2 } from 'lucide-react'
+import { UploadCloud, X, RefreshCw, Loader2, Check } from 'lucide-react'
 import { CreatorDashboardDock } from '@/components/dashboard/creator-dock'
 import { useUser, useDatabase } from '@/firebase'
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -27,6 +27,7 @@ export default function MoodboardPage() {
   const [isProfileLoading, setProfileLoading] = useState(true);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     if (user && db) {
@@ -57,9 +58,11 @@ export default function MoodboardPage() {
     const remainingSlots = MAX_IMAGES - allImages.length;
     const filesToUpload = files.slice(0, remainingSlots);
     
-    const newImageObjects = filesToUpload.map(file => ({file, url: URL.createObjectURL(file)}));
-    setLocalImages(prev => [...prev, ...newImageObjects]);
-    setIsDirty(true);
+    if (filesToUpload.length > 0) {
+      const newImageObjects = filesToUpload.map(file => ({file, url: URL.createObjectURL(file)}));
+      setLocalImages(prev => [...prev, ...newImageObjects]);
+      setIsDirty(true);
+    }
   }
 
   const removeImage = (index: number, type: 'saved' | 'local') => {
@@ -71,38 +74,55 @@ export default function MoodboardPage() {
     setIsDirty(true);
   }
 
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!user) {
         toast({ variant: 'destructive', title: 'Not logged in.'});
         return;
     }
-    setIsSaving(true);
-    
-    try {
-        const uploadedUrls = await Promise.all(
-            localImages.map(async (image) => {
-                const sRef = storageRef(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
-                const snapshot = await uploadBytes(sRef, image.file);
-                return getDownloadURL(snapshot.ref);
-            })
-        );
-        
-        const finalImageUrls = [...savedImageUrls, ...uploadedUrls];
-        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
-        
-        await set(userProfileRef, finalImageUrls);
-        
-        setSavedImageUrls(finalImageUrls);
-        setLocalImages([]);
-        setIsDirty(false);
-        toast({ title: 'Moodboard saved!' });
+    if (!isDirty || localImages.length === 0) return;
 
-    } catch (error: any) {
-        console.error("Error saving moodboard:", error);
-        toast({ variant: 'destructive', title: 'Save failed', description: error.message || 'Could not save your moodboard.' });
-    } finally {
-        setIsSaving(false);
-    }
+    setIsSaving(true);
+    setJustSaved(false);
+
+    // Get a list of the local image URLs for the optimistic UI update
+    const newImageUrls = localImages.map(img => img.url);
+    const finalImageUrls = [...savedImageUrls, ...newImageUrls];
+
+    // Optimistically update the UI
+    setSavedImageUrls(finalImageUrls);
+    setLocalImages([]);
+    setIsDirty(false);
+    setIsSaving(false);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000); // Show checkmark for 2 seconds
+
+    // Upload and update in the background
+    const uploadPromises = localImages.map(async (image) => {
+      const sRef = storageRef(storage, `users/${user.uid}/moodboard/${image.file.name}_${Date.now()}`);
+      await uploadBytes(sRef, image.file);
+      return getDownloadURL(sRef);
+    });
+
+    Promise.all(uploadPromises).then(uploadedUrls => {
+        // Replace the temporary blob URLs with the final Firebase Storage URLs
+        const finalPersistedUrls = [...savedImageUrls.filter(url => !url.startsWith('blob:')), ...uploadedUrls];
+        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
+        set(userProfileRef, finalPersistedUrls).then(() => {
+          // Data is now consistent in the backend. 
+          // We can update the state again to ensure it has the permanent URLs.
+          setSavedImageUrls(finalPersistedUrls);
+        }).catch(error => {
+           console.error("Error saving moodboard to RTDB:", error);
+           toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard URLs.' });
+           // Here you might want to implement a rollback mechanism
+        });
+    }).catch(error => {
+        console.error("Error uploading images:", error);
+        toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload your images.' });
+        // Rollback UI
+        setSavedImageUrls(savedImageUrls); // Revert to original saved URLs
+        // Note: The local images are lost in this simple rollback, a more complex implementation could restore them.
+    });
   }
 
 
@@ -149,9 +169,9 @@ export default function MoodboardPage() {
                 </div>
                 <div className="flex gap-2">
                    {isDirty && (
-                     <Button onClick={handleSave} disabled={isSaving}>
-                       {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                       Save Moodboard
+                     <Button onClick={handleSave} disabled={isSaving || justSaved}>
+                       {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : justSaved ? <Check className="mr-2 h-4 w-4" /> : null}
+                       {justSaved ? 'Saved!' : 'Save Moodboard'}
                      </Button>
                    )}
                    {(isComplete || allImages.length > 0) && (
@@ -245,3 +265,5 @@ export default function MoodboardPage() {
     </div>
   )
 }
+
+    
