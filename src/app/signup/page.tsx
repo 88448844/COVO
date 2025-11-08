@@ -41,11 +41,13 @@ export default function SignupPage() {
   }
 
   useEffect(() => {
-    if (!isUserLoading && user && userType) {
+    const type = searchParams.get('type') as 'brand' | 'creator' | null;
+    if (!isUserLoading && user) {
       // User is already signed in, redirect them.
-      router.replace(`/dashboard?type=${userType}`);
+      router.replace(`/dashboard?type=${type || 'brand'}`);
     }
-  }, [user, isUserLoading, router, userType]);
+  }, [user, isUserLoading, router, searchParams]);
+
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +94,14 @@ export default function SignupPage() {
       setGoogleLoading(false);
     }
   };
+
+  if (isUserLoading || user) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <p>Loading...</p>
+        </div>
+    );
+  }
 
   // If user type isn't specified, show the choice page.
   if (!userType) {
