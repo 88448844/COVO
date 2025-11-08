@@ -6,18 +6,27 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { DashboardHeader } from '@/components/dashboard/header';
 import { BrandDashboardSidebar } from '@/components/dashboard/brand-sidebar';
-import { OverviewStats } from '@/components/dashboard/overview-stats';
-import { PerformanceChart } from '@/components/dashboard/performance-chart';
-import { CreatorRecommendations } from '@/components/dashboard/creator-recommendations';
-import { RecentCampaigns } from '@/components/dashboard/recent-campaigns';
-import { useUser } from '@/firebase';
-import { generateAIDashboardData } from '@/ai/flows/generate-ai-dashboard-data';
-import type { GenerateAIDashboardDataOutput } from '@/ai/flows/generate-ai-dashboard-data';
+import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
+import { doc, getFirestore } from 'firebase/firestore';
+import type { BrandIdentity } from '@/ai/flows/populate-brand-onboarding';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { PlusCircle } from 'lucide-react';
 
 function DashboardLoading() {
   return (
@@ -25,28 +34,15 @@ function DashboardLoading() {
       <BrandDashboardSidebar />
       <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
         <DashboardHeader />
-        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
+        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
           <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[...Array(4)].map((_, i) => (
-                <Card key={i}>
-                  <CardHeader className="pb-2">
-                    <Skeleton className="h-4 w-2/4" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-6 w-3/4" />
-                    <Skeleton className="mt-2 h-3 w-1/2" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
             <Card>
               <CardHeader className="pb-4">
                 <Skeleton className="h-6 w-1/4" />
                 <Skeleton className="h-4 w-2/4" />
               </CardHeader>
               <CardContent>
-                <Skeleton className="h-[250px] w-full" />
+                <Skeleton className="h-4 w-full" />
               </CardContent>
             </Card>
             <Card>
@@ -55,53 +51,41 @@ function DashboardLoading() {
                 <Skeleton className="h-4 w-2/4" />
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={i} className="flex items-center gap-4">
-                      <Skeleton className="h-10 w-10 rounded-md" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-3/4" />
-                      </div>
-                      <Skeleton className="h-4 w-1/4" />
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
-             <Card>
-              <CardHeader>
-                <Skeleton className="h-6 w-1/2" />
-                <Skeleton className="h-4 w-3/4" />
-              </CardHeader>
-              <CardContent>
-                 <div className="space-y-4">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={i} className="flex items-center gap-4">
-                      <Skeleton className="h-12 w-12 rounded-full" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-3/4" />
-                         <Skeleton className="h-3 w-1/2" />
-                      </div>
-                      <Skeleton className="h-8 w-16" />
-                    </div>
-                  ))}
-                </div>
+                <Skeleton className="h-32 w-full" />
               </CardContent>
             </Card>
           </div>
         </main>
       </div>
     </div>
-  )
+  );
+}
+
+function EmptyCampaigns() {
+    return (
+        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+            <h3 className="text-xl font-semibold">No Campaigns Yet</h3>
+            <p className="text-muted-foreground mt-2 mb-4">
+                Launch your first creator campaign to get started.
+            </p>
+            <Button>
+                <PlusCircle className="mr-2" />
+                New Campaign
+            </Button>
+        </div>
+    )
 }
 
 export default function BrandDashboardPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const [data, setData] = React.useState<GenerateAIDashboardDataOutput | null>(null);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const firestore = getFirestore();
+
+  const brandIdentityRef = useMemoFirebase(() => 
+    user ? doc(firestore, `brands/${user.uid}/identity`, user.uid) : null
+  , [firestore, user]);
+  
+  const { data: brandIdentity, isLoading: isBrandLoading } = useDoc<BrandIdentity>(brandIdentityRef);
 
   React.useEffect(() => {
     if (!isUserLoading && !user) {
@@ -109,26 +93,9 @@ export default function BrandDashboardPage() {
     }
   }, [user, isUserLoading, router]);
 
-  React.useEffect(() => {
-    async function fetchData() {
-      if (user) {
-        setIsLoading(true);
-        try {
-          const dashboardData = await generateAIDashboardData({ userId: user.uid });
-          setData(dashboardData);
-        } catch (error) {
-          console.error("Failed to generate AI dashboard data", error);
-        } finally {
-          setIsLoading(false);
-        }
-      }
-    }
-    if (!isUserLoading && user) {
-      fetchData();
-    }
-  }, [user, isUserLoading]);
+  const isLoading = isUserLoading || isBrandLoading;
 
-  if (isUserLoading || isLoading || !data) {
+  if (isLoading) {
     return <DashboardLoading />;
   }
 
@@ -137,24 +104,39 @@ export default function BrandDashboardPage() {
       <BrandDashboardSidebar />
       <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
         <DashboardHeader />
-        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
+        <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
           <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
-            <OverviewStats stats={data.overviewStats} />
             <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Campaign Performance</CardTitle>
+              <CardHeader>
+                <CardTitle>Welcome, {brandIdentity?.name || 'Brand'}</CardTitle>
                 <CardDescription>
-                  Track your campaign engagement and ROI over the last 6 months.
+                  This is your central hub for managing campaigns and creators.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <PerformanceChart chartData={data.performanceChart} />
-              </CardContent>
+              {!brandIdentity && (
+                <>
+                  <CardContent>
+                    <p className="text-muted-foreground">It looks like your brand profile is incomplete. Finish your profile to get matched with creators.</p>
+                  </CardContent>
+                  <CardFooter>
+                    <Button asChild>
+                      <Link href="/onboarding/brand">Complete Your Profile</Link>
+                    </Button>
+                  </CardFooter>
+                </>
+              )}
             </Card>
-            <RecentCampaigns campaigns={data.recentCampaigns} />
-          </div>
-          <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
-            <CreatorRecommendations creators={data.creatorRecommendations} />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Recent Campaigns</CardTitle>
+                    <CardDescription>
+                    An overview of your recent and active campaigns.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <EmptyCampaigns />
+                </CardContent>
+            </Card>
           </div>
         </main>
       </div>

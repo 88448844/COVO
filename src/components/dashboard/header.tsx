@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import CovoLogo from '../covo-logo';
+import { Menu } from 'lucide-react';
 
 export function DashboardHeader() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
@@ -35,7 +36,7 @@ export function DashboardHeader() {
       <Sheet>
         <SheetTrigger asChild>
           <Button size="icon" variant="outline" className="sm:hidden">
-            <CovoLogo className="h-5 w-5" />
+            <Menu className="h-5 w-5" />
             <span className="sr-only">Toggle Menu</span>
           </Button>
         </SheetTrigger>
