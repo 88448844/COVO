@@ -293,6 +293,13 @@ service cloud.firestore {
       allow delete: if isExistingOwner(brandId);
     }
     
+    /**
+     * @description Allows a creator to read and write to their own profile document.
+     * This is used for moodboard and other creator-specific data.
+     * @path /creatorProfiles/{userId}
+     * @allow (read, write) if request.auth.uid == userId
+     * @principle Enforces document ownership for creator profiles.
+     */
     match /creatorProfiles/{userId} {
       allow read, write: if request.auth.uid == userId;
     }
