@@ -1,12 +1,8 @@
 import Link from 'next/link';
 import {
   Brush,
-  Home,
-  LineChart,
-  Package2,
-  Settings,
   Store,
-  UsersRound,
+  Settings,
 } from 'lucide-react';
 import {
   Tooltip,
@@ -31,18 +27,6 @@ export function CreatorDashboardSidebar() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Link
-                href="/dashboard/creator"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-              >
-                <Home className="h-5 w-5" />
-                <span className="sr-only">Dashboard</span>
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent side="right">Dashboard</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link
                 href="/dashboard/creator/moodboard"
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
               >
@@ -56,25 +40,13 @@ export function CreatorDashboardSidebar() {
             <TooltipTrigger asChild>
               <Link
                 href="/dashboard/creator/brands"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
               >
                 <Store className="h-5 w-5" />
                 <span className="sr-only">Brands</span>
               </Link>
             </TooltipTrigger>
             <TooltipContent side="right">Brands</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
-              >
-                <LineChart className="h-5 w-5" />
-                <span className="sr-only">Analytics</span>
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent side="right">Analytics</TooltipContent>
           </Tooltip>
         </nav>
         <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
