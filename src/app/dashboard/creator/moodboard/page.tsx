@@ -79,7 +79,7 @@ export default function MoodboardPage() {
         toast({ variant: 'destructive', title: 'Not logged in.'});
         return;
     }
-    if (!isDirty || localImages.length === 0) return;
+    if (!isDirty && localImages.length === 0) return;
 
     setIsSaving(true);
     setJustSaved(false);
@@ -92,9 +92,17 @@ export default function MoodboardPage() {
     setSavedImageUrls(finalImageUrls);
     setLocalImages([]);
     setIsDirty(false);
-    setIsSaving(false);
-    setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 2000); // Show checkmark for 2 seconds
+    
+    // We only want to show the saving/saved state if there were actual local images to upload
+    const hadLocalImagesToUpload = localImages.length > 0;
+    if (hadLocalImagesToUpload) {
+      setIsSaving(false);
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 2000); // Show checkmark for 2 seconds
+    } else {
+      setIsSaving(false);
+    }
+
 
     // Upload and update in the background
     const uploadPromises = localImages.map(async (image) => {
@@ -103,15 +111,14 @@ export default function MoodboardPage() {
       return getDownloadURL(sRef);
     });
 
+    // Create a list of URLs that are already persisted (not blob URLs)
+    const previouslySavedUrls = savedImageUrls.filter(url => !url.startsWith('blob:'));
+
     Promise.all(uploadPromises).then(uploadedUrls => {
-        // Replace the temporary blob URLs with the final Firebase Storage URLs
-        const finalPersistedUrls = [...savedImageUrls.filter(url => !url.startsWith('blob:')), ...uploadedUrls];
+        // Once uploads are complete, create the final array of persisted URLs
+        const finalPersistedUrls = [...previouslySavedUrls, ...uploadedUrls];
         const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
-        set(userProfileRef, finalPersistedUrls).then(() => {
-          // Data is now consistent in the backend. 
-          // We can update the state again to ensure it has the permanent URLs.
-          setSavedImageUrls(finalPersistedUrls);
-        }).catch(error => {
+        set(userProfileRef, finalPersistedUrls).catch(error => {
            console.error("Error saving moodboard to RTDB:", error);
            toast({ variant: 'destructive', title: 'Save failed', description: 'Could not save your moodboard URLs.' });
            // Here you might want to implement a rollback mechanism
@@ -119,8 +126,8 @@ export default function MoodboardPage() {
     }).catch(error => {
         console.error("Error uploading images:", error);
         toast({ variant: 'destructive', title: 'Upload Failed', description: 'Could not upload your images.' });
-        // Rollback UI
-        setSavedImageUrls(savedImageUrls); // Revert to original saved URLs
+        // Rollback UI to the state before the optimistic update
+        setSavedImageUrls(savedImageUrls); 
         // Note: The local images are lost in this simple rollback, a more complex implementation could restore them.
     });
   }
@@ -168,7 +175,7 @@ export default function MoodboardPage() {
                   </CardDescription>
                 </div>
                 <div className="flex gap-2">
-                   {isDirty && (
+                   {(isDirty || localImages.length > 0) && (
                      <Button onClick={handleSave} disabled={isSaving || justSaved}>
                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : justSaved ? <Check className="mr-2 h-4 w-4" /> : null}
                        {justSaved ? 'Saved!' : 'Save Moodboard'}
@@ -265,5 +272,3 @@ export default function MoodboardPage() {
     </div>
   )
 }
-
-    
