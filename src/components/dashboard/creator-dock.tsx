@@ -1,9 +1,10 @@
+
 'use client';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Brush, Store, Settings, User } from 'lucide-react';
+import { Brush, LogOut, Settings, Store, User } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useUser } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import CovoLogo from '../covo-logo';
 import { Button } from '../ui/button';
+import { useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard/creator/moodboard', label: 'Moodboard', icon: Brush },
@@ -24,6 +26,13 @@ const navItems = [
 export function CreatorDashboardDock() {
   const pathname = usePathname();
   const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center p-2">
@@ -65,14 +74,20 @@ export function CreatorDashboardDock() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>
+                <div className="font-medium">{user?.displayName || 'My Account'}</div>
+                <div className="text-xs text-muted-foreground font-normal">{user?.email}</div>
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                 <Settings className="mr-2 h-4 w-4" />
                 Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
