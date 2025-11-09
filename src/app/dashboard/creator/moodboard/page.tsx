@@ -8,46 +8,44 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { UploadCloud, X, RefreshCw, Loader2, Check } from 'lucide-react'
 import { CreatorDashboardDock } from '@/components/dashboard/creator-dock'
-import { useUser, useDatabase } from '@/firebase'
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase'
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import { ref as databaseRef, set, onValue } from "firebase/database";
+import { doc, setDoc } from "firebase/firestore";
 import { useToast } from '@/hooks/use-toast'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const MAX_IMAGES = 9;
 
+interface CreatorProfile {
+    userId: string;
+    moodboardImages?: string[];
+}
+
 export default function MoodboardPage() {
   const { user, isUserLoading } = useUser();
-  const db = useDatabase();
+  const firestore = useFirestore();
   const storage = getStorage();
   const { toast } = useToast();
 
+  const userProfileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, 'creatorProfiles', user.uid) : null,
+  [user, firestore]);
+
+  const { data: creatorProfile, isLoading: isProfileLoading } = useDoc<CreatorProfile>(userProfileRef);
+
   const [localImages, setLocalImages] = useState<{file: File, url: string}[]>([]);
   const [savedImageUrls, setSavedImageUrls] = useState<string[]>([]);
-  const [isProfileLoading, setProfileLoading] = useState(true);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
-    if (user && db) {
-        setProfileLoading(true);
-        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
-        const unsubscribe = onValue(userProfileRef, (snapshot) => {
-            const data = snapshot.val();
-            setSavedImageUrls(data || []);
-            setProfileLoading(false);
-        }, (error) => {
-            console.error("Error fetching moodboard: ", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not load your moodboard.' });
-            setProfileLoading(false);
-        });
-        
-        return () => unsubscribe();
-    } else if (!isUserLoading) {
-        setProfileLoading(false);
+    if (creatorProfile && creatorProfile.moodboardImages) {
+        setSavedImageUrls(creatorProfile.moodboardImages);
+    } else {
+        setSavedImageUrls([]);
     }
-  }, [user, db, isUserLoading, toast]);
+  }, [creatorProfile]);
 
 
   const allImages = [...savedImageUrls, ...localImages.map(i => i.url)];
@@ -75,7 +73,7 @@ export default function MoodboardPage() {
   }
 
   const handleSave = async () => {
-    if (!user) {
+    if (!user || !userProfileRef) {
         toast({ variant: 'destructive', title: 'Not logged in.'});
         return;
     }
@@ -94,8 +92,7 @@ export default function MoodboardPage() {
         const uploadedUrls = await Promise.all(uploadPromises);
         const finalPersistedUrls = [...savedImageUrls, ...uploadedUrls];
 
-        const userProfileRef = databaseRef(db, `creatorProfiles/${user.uid}/moodboardImages`);
-        await set(userProfileRef, finalPersistedUrls);
+        await setDoc(userProfileRef, { userId: user.uid, moodboardImages: finalPersistedUrls }, { merge: true });
         
         // Update local state after successful save
         setSavedImageUrls(finalPersistedUrls);
@@ -252,5 +249,6 @@ export default function MoodboardPage() {
     </div>
   )
 }
+    
 
     
