@@ -152,7 +152,7 @@ export default function LandingPage() {
         <div className="container relative py-20 md:py-32">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="mx-auto max-w-3xl text-center lg:text-left lg:mx-0">
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-foreground leading-relaxed">
+              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl text-black leading-relaxed">
                 <SplitText
                   text="Turn Influence into Revenue Automatically."
                   splitType="words"
@@ -162,7 +162,7 @@ export default function LandingPage() {
                   duration={0.8}
                 />
               </h1>
-              <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-muted-foreground">
+              <p className="mt-6 text-lg max-w-2xl mx-auto lg:mx-0 text-black">
                 Match the right partners, launch in minutes, track clicks and conversions in real time—then double down on what pays.
               </p>
               <div className="mt-10 flex justify-center lg:justify-start gap-4">

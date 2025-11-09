@@ -249,7 +249,6 @@ export default function BubbleMenu({
             'bubble logo-bubble',
             'inline-flex items-center justify-center',
             'rounded-full',
-            'bg-background',
             'shadow-[0_4px_16px_rgba(0,0,0,0.12)]',
             'pointer-events-auto',
             'h-12 md:h-14',
@@ -259,7 +258,7 @@ export default function BubbleMenu({
           ].join(' ')}
           aria-label="Logo"
           style={{
-            background: menuBg,
+            background: '#496360',
             minHeight: '48px',
             borderRadius: '9999px'
           }}
