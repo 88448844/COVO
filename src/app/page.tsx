@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, Heart, MessageCircle, Send } from 'lucide-react';
 import Link from 'next/link';
 import TiltedCard from '@/components/ui/TiltedCard';
-import Image from 'next/image';
 import BubbleMenu from '@/components/ui/BubbleMenu';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
@@ -147,6 +146,7 @@ export default function LandingPage() {
         logo={<CovoLogo />}
         items={menuItems}
         useFixedPosition={true}
+        menuBg="hsl(var(--primary))"
       />
       <main className="flex-1">
         <div className="container relative py-20 md:py-32">
