@@ -112,6 +112,8 @@ export default function MoodboardPage() {
 
   const resetMoodboard = () => {
     setLocalImages([]);
+    // This should only reset saved URLs in the local state, not delete them from DB yet
+    // The user must click save to persist this deletion
     setSavedImageUrls([]);
     setIsDirty(true);
   }
